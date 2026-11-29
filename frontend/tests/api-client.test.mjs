@@ -182,3 +182,8 @@ test('schema deadline, early abort and abort-ignoring body cannot permit upload'
     active.abort(); return { csv_compatibility: CSV_SCHEMA }
   } }) }), { code: 'CANCELLED' })
 })
+
+test('the shared backend label distinguishes invalid configuration from a lost connection', () => {
+  assert.equal(connectionLabel({ state: 'offline', status: null, reason: 'configuration' }), 'Backend address is invalid')
+  assert.equal(connectionLabel({ state: 'offline', status: null, reason: 'network' }), 'Backend disconnected')
+})

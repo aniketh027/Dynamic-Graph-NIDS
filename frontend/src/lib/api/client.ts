@@ -85,8 +85,9 @@ export function retryDelay(connection: Connection, consecutiveFailures: number):
 }
 
 export function connectionLabel(connection: Connection): string {
-  return connection.state === 'connected' ? 'Backend connected'
-    : connection.state === 'checking' ? 'Checking backend' : 'Backend disconnected'
+  if (connection.state === 'connected') return 'Backend connected'
+  if (connection.state === 'checking') return 'Checking backend'
+  return connection.reason === 'configuration' ? 'Backend address is invalid' : 'Backend disconnected'
 }
 
 export function adapterLabel(connection: Connection): string {
