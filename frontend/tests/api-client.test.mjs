@@ -13,7 +13,8 @@ const reply = (value, code = 200) => new Response(JSON.stringify(value), { statu
 test('local default and configured URL normalization', () => {
   assert.equal(apiBaseUrl(), 'http://127.0.0.1:8000')
   assert.equal(apiBaseUrl(' http://localhost:8000/ '), 'http://localhost:8000')
-  for (const url of ['file:///tmp', 'http://user:secret@localhost', 'http://localhost?secret=1']) {
+  assert.equal(apiBaseUrl('HTTP://LOCALHOST:80/a/../worker/'), 'http://localhost/worker')
+  for (const url of ['file:///tmp', 'http://user:secret@localhost', 'http://localhost?secret=1', 'http://localhost?', 'http://localhost#']) {
     assert.throws(() => apiBaseUrl(url))
   }
 })

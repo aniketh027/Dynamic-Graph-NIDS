@@ -38,8 +38,8 @@ export function apiBaseUrl(configured?: string): string {
   const value = configured?.trim() || 'http://127.0.0.1:8000'
   const parsed = new URL(value)
   if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password
-    || parsed.search || parsed.hash) throw new Error('Invalid application API URL')
-  return value.replace(/\/+$/, '')
+    || value.includes('?') || value.includes('#')) throw new Error('Invalid application API URL')
+  return parsed.href.replace(/\/+$/, '')
 }
 
 export async function checkBackend(baseUrl: string, signal?: AbortSignal,
