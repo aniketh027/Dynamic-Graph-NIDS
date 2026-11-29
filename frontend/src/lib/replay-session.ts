@@ -84,7 +84,10 @@ export class ReplaySession {
       this.update({ phase: 'preparation_error', error: new ReplayError(cause instanceof CsvPreparationError ? cause.code : 'LOCAL_CSV_ERROR') })
     } finally { if (generation === this.generation) this.request = null }
   }
-  inspect = (selected: Prediction | null) => { this.update({ selected }) }
+  inspect = (selected: Prediction | null) => {
+    if (selected && (!selected.is_attack || !this.state.result?.predictions.includes(selected))) return
+    if (this.state.selected !== selected) this.update({ selected })
+  }
   cancel = () => {
     const phase = this.state.phase
     this.invalidate()

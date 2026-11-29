@@ -86,7 +86,7 @@ test('replacement resets validation, result and drawer; late response cannot res
   resolve(wire.validation);await pending
   assert.equal(session.getSnapshot().phase,'file_selected');assert.equal(session.getSnapshot().validation,null)
   const done=new ReplaySession('http://localhost',client(),canonicalInspection);await done.select(file);await done.validate();await done.analyze()
-  done.inspect(wire.analysis.predictions[0]);await done.select(file)
+  await done.select(file)
   assert.equal(done.getSnapshot().result,null);assert.equal(done.getSnapshot().selected,null)
 })
 test('duplicates are ignored, cancellation invalidates stale analysis, busy is retryable', async () => {
@@ -257,4 +257,24 @@ test('selecting a zero-byte CSV reports EMPTY_FILE before invoking the worker', 
   assert.equal(state.phase, 'validation_error')
   assert.equal(state.file, empty)
   assert.equal(state.error?.code, 'EMPTY_FILE')
+})
+
+test('the intrusion inspector only selects attacks from the current analysis', async () => {
+  const api = client()
+  const analysis = fixture().analysis
+  const benign = analysis.predictions[0]
+  const intrusion = { ...analysis.predictions[1], is_attack: true, prediction_label: 'Bot' }
+  analysis.predictions = [benign, intrusion]
+  api.analyzeReplay = async () => analysis
+  const session = new ReplaySession('http://localhost', api, canonicalInspection)
+  session.inspect(intrusion)
+  assert.equal(session.getSnapshot().selected, null)
+  await session.select(file); await session.validate(); await session.analyze()
+  session.inspect(benign)
+  session.inspect({ ...intrusion })
+  assert.equal(session.getSnapshot().selected, null)
+  session.inspect(intrusion)
+  assert.equal(session.getSnapshot().selected, intrusion)
+  await session.select(file)
+  assert.equal(session.getSnapshot().selected, null)
 })
