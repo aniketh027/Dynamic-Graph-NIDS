@@ -278,3 +278,11 @@ test('the intrusion inspector only selects attacks from the current analysis', a
   await session.select(file)
   assert.equal(session.getSnapshot().selected, null)
 })
+
+test('an unknown replay error code uses the public fallback message', () => {
+  for (const code of ['NOT_A_REPLAY_CODE', 'constructor', 'toString']) {
+    const error = new ReplayError(code)
+    assert.equal(error.code, code)
+    assert.equal(error.message, 'The request failed. Please try again.')
+  }
+})

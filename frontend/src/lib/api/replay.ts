@@ -147,5 +147,8 @@ export const replayMessages: Record<string, string> = {
 }
 export class ReplayError extends Error {
   readonly code: string
-  constructor(code: string) { super(replayMessages[code] ?? 'The request failed. Please try again.'); this.code = code }
+  constructor(code: string) {
+    super(Object.hasOwn(replayMessages, code) ? replayMessages[code] : 'The request failed. Please try again.')
+    this.code = code
+  }
 }
