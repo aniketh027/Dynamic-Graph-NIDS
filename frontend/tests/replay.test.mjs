@@ -116,6 +116,7 @@ test('benign/intrusion mapping and pagination are bounded for 5000 predictions',
   assert.equal(intrusionPredictions(mock).length,1)
   const rows=Array.from({length:5000},(_,i)=>({...mock.predictions[0],window_index:i}))
   assert.equal(predictionPage(rows,0).length,50);assert.equal(predictionPage(rows,99)[49].window_index,4999)
+  for (const page of [-2, 0.5, NaN, Infinity, 100]) assert.deepEqual(predictionPage(rows,page), [])
 })
 test('switching to demo clears all real state through the same reset action', async()=>{
   const s=new ReplaySession('http://localhost',client(),canonicalInspection);await s.select(file);await s.validate();await s.analyze()
