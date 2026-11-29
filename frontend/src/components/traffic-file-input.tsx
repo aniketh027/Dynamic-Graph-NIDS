@@ -27,6 +27,7 @@ export function TrafficFileInput() {
   const localBusy = phase === 'inspecting' || phase === 'preparing'
   const busy = uploadBusy || localBusy
   const online = backend.state === 'connected'
+  const replaySupported = online && backend.status.file_replay_supported
   const backendNotice = backend.state === 'checking' ? 'Checking backend connection.'
     : backend.state === 'offline' && backend.reason === 'configuration' ? 'Backend address is invalid.' : 'Backend offline.'
   const choose = (files: FileList | null) => {
@@ -56,6 +57,7 @@ export function TrafficFileInput() {
     </div>
     {file && <div className={`selected-file-row file-${fileTone}`}><FileSpreadsheet size={20} aria-hidden="true" /><div><strong>{file.name}</strong><span>{(file.size / 1024).toFixed(1)} KiB · {fileStatus}</span></div><Button variant="ghost" size="icon-sm" aria-label="Remove selected file" onClick={() => { setMultipleFiles(false); void session.select(null) }}><X /></Button></div>}
     {!online && <p role="status" className="replay-notice">{backendNotice} Backend connection is required to validate and analyze. Local selection, preparation and demo remain available.</p>}
+    {online && !replaySupported && <p role="status" className="replay-notice">The connected backend does not support CSV replay. You can still select and prepare files locally.</p>}
     {needsPreparation && !preparedFile && <section className="replay-preparation" aria-label="Local CSV preparation"><h3>Source format recognized · {sourceProfile === 'standard_80' ? 'Standard 80 columns' : 'Extended 84 columns'}</h3>
       <p>Preparation occurs locally. Remove only: <strong>{removed.join(', ')}</strong>.</p><p>Only the resulting 78-feature CSV will be uploaded. Removed metadata stays in your browser. Retained model features remain in the upload; this is not complete anonymization.</p>
       <Button disabled={busy} onClick={() => { demo.reset(); void session.prepare() }}>Prepare locally</Button>
@@ -78,8 +80,8 @@ export function TrafficFileInput() {
       {validation.complete_window_count === 0 && <p>At least five flow rows are needed to analyze. Replace this file with a complete window.</p>}
     </section>}
     <div className="replay-actions">
-      {!validation && <Button disabled={!file || !online || busy || !(sourceProfile === 'canonical_78' || preparedFile) || error?.code === 'INVALID_FILE_TYPE' || error?.code === 'FILE_TOO_LARGE'} onClick={() => { demo.reset(); void session.validate() }}>{preparedFile ? 'Validate prepared file' : 'Validate file'}</Button>}
-      {validation && phase !== 'complete' && <Button disabled={!online || busy || validation.complete_window_count === 0} onClick={() => { demo.reset(); void session.analyze() }}>Analyze traffic</Button>}
+      {!validation && <Button disabled={!file || !replaySupported || busy || !(sourceProfile === 'canonical_78' || preparedFile) || error?.code === 'INVALID_FILE_TYPE' || error?.code === 'FILE_TOO_LARGE'} onClick={() => { demo.reset(); void session.validate() }}>{preparedFile ? 'Validate prepared file' : 'Validate file'}</Button>}
+      {validation && phase !== 'complete' && <Button disabled={!replaySupported || busy || validation.complete_window_count === 0} onClick={() => { demo.reset(); void session.analyze() }}>Analyze traffic</Button>}
       {phase === 'preparation_error' && !sourceProfile && file && <Button variant="outline" onClick={() => { void session.select(file) }}>Retry local inspection</Button>}
       {busy && <Button variant="outline" onClick={session.cancel}>{localBusy ? 'Cancel local processing' : 'Cancel request'}</Button>}
       <span className="replay-helper">Selecting a file clears the previous session result. Validation uploads the canonical CSV to the configured backend. Leaving Analyze Traffic cancels pending work; settled results stay in this session.</span>

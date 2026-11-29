@@ -205,3 +205,16 @@ test('the CSV workspace distinguishes a configuration error from an unreachable 
   assert.match(html,/Backend address is invalid/);
   assert.doesNotMatch(html,/Backend offline/);
 });
+
+test('CSV upload controls respect the connected backend replay capability',()=>{
+  const input={phase:'file_selected',file:new File(['x'],'flows.csv'),sourceProfile:'canonical_78'};
+  const connected={state:'connected',status:{file_replay_supported:false}};
+  const blocked=render(React.createElement(TrafficFileInput),input,false,false,[],connected);
+  assert.match(blocked,/connected backend does not support CSV replay/);
+  assert.match(blocked,/disabled=""[^>]*>Validate file/);
+  const validated={...input,phase:'validated',validation:wire.validation};
+  const analysis=render(React.createElement(TrafficFileInput),validated,false,false,[],connected);
+  assert.match(analysis,/disabled=""[^>]*>Analyze traffic/);
+  const available=render(React.createElement(TrafficFileInput),input,false,false,[],{...connected,status:{file_replay_supported:true}});
+  assert.doesNotMatch(available,/disabled=""[^>]*>Validate file/);
+});
