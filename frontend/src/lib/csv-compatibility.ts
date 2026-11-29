@@ -70,6 +70,7 @@ export function runCsvWorker(file: File, operation: CsvOperation, signal: AbortS
       }
       finish(value)
     }
+    if (signal.aborted) { cancel(); return }
     try { worker.postMessage({ operation, file }) } catch { finish(undefined, 'LOCAL_CSV_ERROR') }
   })
 }

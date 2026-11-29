@@ -187,3 +187,14 @@ test('audited C3A Python differential oracle: exact bytes, numeric acceptance an
   }
   assert.equal(accepted, 62); assert.equal(rejected, 48)
 })
+
+test('CSV worker creation honours an abort before submitting the file', async () => {
+  const controller = new AbortController()
+  let terminations = 0
+  await assert.rejects(runCsvWorker(file('synthetic'), 'inspect', controller.signal, () => {
+    controller.abort()
+    return { onmessage: null, onerror: null, terminate: () => terminations++,
+      postMessage: () => assert.fail('Cancelled file was posted') }
+  }), { code: 'CANCELLED' })
+  assert.equal(terminations, 1)
+})
