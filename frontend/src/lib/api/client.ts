@@ -63,6 +63,7 @@ export async function checkBackend(baseUrl: string, signal?: AbortSignal,
     const [health, status] = await Promise.all([
       fetcher(`${baseUrl}/api/v1/health`, options), fetcher(`${baseUrl}/api/v1/status`, options),
     ])
+    if (signal?.aborted) return offline(failureReason(signal.reason, 'cancelled'))
     if (!health.ok || !status.ok) return offline('http')
     parsing = true
     const [healthData, statusData] = await Promise.all([health.json(), status.json()])

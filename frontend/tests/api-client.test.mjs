@@ -187,3 +187,12 @@ test('the shared backend label distinguishes invalid configuration from a lost c
   assert.equal(connectionLabel({ state: 'offline', status: null, reason: 'configuration' }), 'Backend address is invalid')
   assert.equal(connectionLabel({ state: 'offline', status: null, reason: 'network' }), 'Backend disconnected')
 })
+
+test('a cancelled backend status check skips response bodies that arrive late', async () => {
+  const controller = new AbortController()
+  const response = await checkBackend(apiBaseUrl(), controller.signal, async () => {
+    controller.abort()
+    return { ok: true, json: () => assert.fail('Cancelled response body was read') }
+  })
+  assert.deepEqual(response, { state: 'offline', status: null, reason: 'cancelled' })
+})
