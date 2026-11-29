@@ -5,6 +5,14 @@ import { BackendContext } from '@/lib/api/context'
 export function BackendProvider({ children }: { children: ReactNode }) {
   const [connection, setConnection] = useState<Connection>({ state: 'checking', status: null })
   useEffect(() => {
+    let base: string
+    try {
+      base = apiBaseUrl(import.meta.env.VITE_API_BASE_URL)
+    } catch {
+      setConnection({ state: 'offline', status: null, reason: 'configuration' })
+      return
+    }
+
     let active = true
     let timer: ReturnType<typeof setTimeout> | undefined
     let controller: AbortController | undefined
@@ -15,10 +23,9 @@ export function BackendProvider({ children }: { children: ReactNode }) {
       const timeout = setTimeout(() => request.abort(new DOMException('Backend status deadline exceeded', 'TimeoutError')), 3000)
       let result: Connection
       try {
-        result = await checkBackend(apiBaseUrl(import.meta.env.VITE_API_BASE_URL), request.signal)
+        result = await checkBackend(base, request.signal)
       } catch {
-        // URL configuration is validated before fetch. Network/body errors are typed by the client.
-        result = { state: 'offline', status: null, reason: 'configuration' }
+        result = { state: 'offline', status: null, reason: 'network' }
       } finally {
         clearTimeout(timeout)
       }
