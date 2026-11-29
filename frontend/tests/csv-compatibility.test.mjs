@@ -136,7 +136,7 @@ test('structural descriptor comparison rejects missing, malformed and copied-has
 
 test('worker transport terminates on success, failure, abort, crash and late messages', async () => {
   const source = file('synthetic')
-  for (const mode of ['success', 'error', 'abort', 'crash', 'postError', 'invalid']) {
+  for (const mode of ['success', 'error', 'abort', 'crash', 'postError', 'invalid', 'messageError']) {
     const controller = new AbortController(); let terminations = 0, handler
     const port = { onmessage: null, onerror: null, terminate: () => terminations++, postMessage(message) {
       assert.equal(message.file, source); assert.equal(message.operation, 'inspect'); handler = this.onmessage
@@ -148,10 +148,11 @@ test('worker transport terminates on success, failure, abort, crash and late mes
     if (mode === 'invalid') port.onmessage({ data: { ok: true, result: {} } })
     if (mode === 'abort') controller.abort()
     if (mode === 'crash') port.onerror({ preventDefault() {} })
+    if (mode === 'messageError') port.onmessageerror({})
     if (mode === 'success') assert.equal((await promise).profile, 'canonical_78')
     else await assert.rejects(promise)
     handler?.({ data: { ok: true, result: { profile: 'canonical_78' } } })
-    assert.equal(terminations, 1); assert.equal(port.onmessage, null); assert.equal(port.onerror, null)
+    assert.equal(terminations, 1); assert.equal(port.onmessage, null); assert.equal(port.onerror, null); assert.equal(port.onmessageerror, null)
   }
   const c = new AbortController(); c.abort()
   await assert.rejects(runCsvWorker(source, 'inspect', c.signal, () => { throw Error('must not create') }), { code: 'CANCELLED' })

@@ -37,6 +37,7 @@ export interface CsvWorkerPort {
   terminate(): void
   onmessage: ((event: MessageEvent) => void) | null
   onerror: ((event: ErrorEvent) => void) | null
+  onmessageerror?: ((event: MessageEvent) => void) | null
 }
 export type WorkerFactory = () => CsvWorkerPort
 const browserWorker: WorkerFactory = () => new Worker(new URL('./csv-preparation.worker.ts', import.meta.url), { type: 'module' })
@@ -53,13 +54,14 @@ export function runCsvWorker(file: File, operation: CsvOperation, signal: AbortS
       if (settled) return
       settled = true
       signal.removeEventListener('abort', cancel)
-      worker.onmessage = worker.onerror = null
+      worker.onmessage = worker.onerror = worker.onmessageerror = null
       worker.terminate()
       if (code) reject(new CsvPreparationError(code)); else resolve(value!)
     }
     const cancel = () => finish(undefined, 'CANCELLED')
     signal.addEventListener('abort', cancel, { once: true })
     worker.onerror = event => { event.preventDefault(); finish(undefined, 'LOCAL_CSV_ERROR') }
+    worker.onmessageerror = () => finish(undefined, 'LOCAL_CSV_ERROR')
     worker.onmessage = event => {
       const data = event.data
       if (data?.ok !== true) { finish(undefined, typeof data?.code === 'string' ? data.code : 'LOCAL_CSV_ERROR'); return }
