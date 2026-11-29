@@ -286,3 +286,16 @@ test('an unknown replay error code uses the public fallback message', () => {
     assert.equal(error.message, 'The request failed. Please try again.')
   }
 })
+
+test('validation skips the response body after cancellation', async () => {
+  const controller = new AbortController()
+  let bodyReads = 0
+  await assert.rejects(validateReplay('http://localhost', file, {
+    signal: controller.signal,
+    fetcher: async () => {
+      controller.abort()
+      return { ok: true, json: async () => { bodyReads++; return wire.validation } }
+    }
+  }), { code: 'CANCELLED' })
+  assert.equal(bodyReads, 0)
+})

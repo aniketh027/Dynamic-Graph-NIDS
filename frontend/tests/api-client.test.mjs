@@ -197,3 +197,16 @@ test('a cancelled backend status check skips response bodies that arrive late', 
   })
   assert.deepEqual(response, { state: 'offline', status: null, reason: 'cancelled' })
 })
+
+test('schema checks skip response bodies returned after cancellation', async () => {
+  const controller = new AbortController()
+  let bodyReads = 0
+  await assert.rejects(checkCsvDescriptor(apiBaseUrl(), {
+    signal: controller.signal,
+    fetcher: async () => {
+      controller.abort()
+      return { ok: true, json: async () => { bodyReads++; return { csv_compatibility: CSV_SCHEMA } } }
+    }
+  }), { code: 'CANCELLED' })
+  assert.equal(bodyReads, 0)
+})

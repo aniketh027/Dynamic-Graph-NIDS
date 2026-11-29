@@ -120,6 +120,7 @@ async function upload<T>(baseUrl: string, file: File, operation: 'validate' | 'a
       method: 'POST', body: file, signal: request.signal, cache: 'no-store',
       headers: { Accept: 'application/json', 'Content-Type': 'text/csv', 'X-Filename': file.name },
     })
+    if (request.signal.aborted) throw request.signal.reason
     const data = await response.json()
     if (request.signal.aborted) throw request.signal.reason
     if (!response.ok) throw new ReplayError(typeof data?.error?.code === 'string' ? data.error.code : 'INTERNAL_ERROR')
@@ -152,6 +153,7 @@ export async function checkCsvDescriptor(baseUrl: string, options: ReplayOptions
     const response = await (options.fetcher ?? fetch)(`${base}/api/v1/schema`, {
       signal: request.signal, cache: 'no-store', headers: { Accept: 'application/json' },
     })
+    if (request.signal.aborted) throw request.signal.reason
     const value = await response.json()
     if (request.signal.aborted) throw request.signal.reason
     if (!response.ok || !matchesCsvDescriptor(value?.csv_compatibility)) throw new ReplayError('CSV_DESCRIPTOR_MISMATCH')
