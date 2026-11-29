@@ -35,10 +35,10 @@ export class ReplaySession {
   private update(patch: Partial<ReplayState>) { this.state = { ...this.state, ...patch }; this.listeners.forEach(l => l()) }
   private invalidate() { this.generation++; this.request?.abort(); this.request = null }
   dispose = () => { this.cancel() }
-  select = async (file: File | null, selectionError?: string) => {
+  select = async (file: File | null) => {
     this.invalidate()
-    let code = selectionError
-    if (file && !code) {
+    let code: string | undefined
+    if (file) {
       if (!/\.csv$/i.test(file.name)) code = 'INVALID_FILE_TYPE'
       else if (file.size === 0) code = 'EMPTY_FILE'
       else if (file.size > CSV_SCHEMA.limits.source_bytes) code = 'FILE_TOO_LARGE'
