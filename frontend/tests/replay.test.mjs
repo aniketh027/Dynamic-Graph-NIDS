@@ -299,3 +299,17 @@ test('validation skips the response body after cancellation', async () => {
   }), { code: 'CANCELLED' })
   assert.equal(bodyReads, 0)
 })
+
+test('a worker cannot publish empty prepared bytes as a valid CSV', async () => {
+  const source = sourceFile()
+  const local = async (file, operation) => {
+    const result = await processCsv(file, operation)
+    if (operation === 'inspect') return result
+    return { ...result, prepared: new ArrayBuffer(0), metadata: { ...result.metadata, prepared_size_bytes: 0 } }
+  }
+  const session = new ReplaySession('http://localhost', preparedClient(), local)
+  await session.select(source); await session.prepare()
+  assert.equal(session.getSnapshot().phase, 'preparation_error')
+  assert.equal(session.getSnapshot().preparedFile, null)
+  assert.equal(session.getSnapshot().error?.code, 'LOCAL_CSV_ERROR')
+})

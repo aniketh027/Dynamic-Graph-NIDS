@@ -70,7 +70,8 @@ export class ReplaySession {
       const m = result.metadata
       if (result.profile !== sourceProfile || !result.prepared || !m
         || m.source_profile !== sourceProfile || m.source_size_bytes !== file.size
-        || m.prepared_size_bytes !== result.prepared.byteLength || m.prepared_size_bytes > CSV_SCHEMA.limits.output_bytes
+        || !result.prepared.byteLength || m.prepared_size_bytes !== result.prepared.byteLength
+        || m.prepared_size_bytes > CSV_SCHEMA.limits.output_bytes
         || m.feature_schema_identity !== CSV_SCHEMA.descriptor_sha256 || m.contract_version !== CSV_SCHEMA.contract_version
         || !/^[a-f0-9]{64}$/.test(m.source_sha256) || !/^[a-f0-9]{64}$/.test(m.prepared_sha256)
         || !Number.isInteger(m.record_count) || m.record_count < 1 || m.record_count > CSV_SCHEMA.limits.flow_records
