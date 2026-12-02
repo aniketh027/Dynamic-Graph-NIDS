@@ -8,7 +8,7 @@ export function DemoControls({ compact = false }: { compact?: boolean }) {
   const demo = useDemo()
   const { state, session } = useReplay()
   const start = () => { session.select(null); demo.start() }
-  if (state.phase === 'analyzing' || state.phase === 'validating') return null
+  if (['inspecting', 'preparing', 'validating', 'analyzing'].includes(state.phase)) return null
   return <div className={`demo-controls${compact ? ' demo-compact' : ''}`}>
     {!demo.enabled ? <><span className="demo-intro"><FlaskConical size={14} aria-hidden="true" />Explore the interface with synthetic traffic.</span>
       <Button variant="outline" size="sm" onClick={start}><Play size={12} />{state.result ? 'Switch to demo (clear result)' : 'Start demo'}</Button></>

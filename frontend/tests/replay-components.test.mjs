@@ -11,6 +11,7 @@ const {DemoContext}=await import('../src/lib/demo-context.ts')
 const {BackendContext}=await import('../src/lib/api/context.ts')
 const {ReplayResults,PredictionTable}=await import('../src/components/replay-results.tsx')
 const {DetectionActivityPanel}=await import('../src/components/activity-panels.tsx')
+const {DemoControls}=await import('../src/components/demo-controls.tsx')
 const {Dashboard}=await import('../src/pages/dashboard.tsx')
 const {IntrusionAlerts,NetworkMonitor,ModelPerformance}=await import('../src/pages/workspace-pages.tsx')
 const {AlertCard}=await import('../src/components/alert-card.tsx')
@@ -218,4 +219,11 @@ test('CSV upload controls respect the connected backend replay capability',()=>{
   assert.match(analysis,/disabled=""[^>]*>Analyze traffic/);
   const available=render(React.createElement(TrafficFileInput),input,false,false,[],{...connected,status:{file_replay_supported:true}});
   assert.doesNotMatch(available,/disabled=""[^>]*>Validate file/);
+});
+
+test('demo controls stay hidden while CSV work is in progress',()=>{
+  for(const phase of ['inspecting','preparing','validating','analyzing']){
+    assert.equal(render(React.createElement(DemoControls),{phase}), '');
+  }
+  assert.match(render(React.createElement(DemoControls),{phase:'prepared'}), /Start demo/);
 });
