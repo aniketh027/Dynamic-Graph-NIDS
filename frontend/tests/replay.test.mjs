@@ -331,3 +331,10 @@ test('a selection cancelled by a listener never starts obsolete local inspection
   assert.equal(inspections, 0)
   assert.equal(session.getSnapshot().error?.code, 'LOCAL_CANCELLED')
 })
+
+test('a filename that cannot be sent in the replay header gets a local error', async () => {
+  const unicode = new File(['synthetic'], 'flows-測試.csv')
+  await assert.rejects(validateReplay('http://localhost', unicode, {
+    fetcher: async () => assert.fail('File upload should not start')
+  }), {code:'UNSUPPORTED_FILENAME'})
+})

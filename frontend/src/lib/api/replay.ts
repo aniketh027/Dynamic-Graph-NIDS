@@ -120,6 +120,7 @@ export const replayMessages: Record<string, string> = {
   LOCAL_CANCELLED: 'Local CSV processing cancelled. No source was uploaded.',
   CSV_DESCRIPTOR_MISMATCH: 'The backend CSV schema is missing or incompatible. The prepared file was not uploaded.',
   INVALID_FILE_TYPE: 'Choose an uncompressed .csv file with the 78-feature application schema.',
+  UNSUPPORTED_FILENAME: 'Rename the CSV using basic Latin letters and numbers, then select it again.',
   FILE_TOO_LARGE: 'The maximum file size is 10 MiB.', EMPTY_FILE: 'The CSV contains no flow rows.',
   CSV_PARSE_ERROR: 'The CSV could not be read. Check its UTF-8 encoding and formatting.',
   DUPLICATE_COLUMN: 'The CSV contains duplicate feature columns.',
