@@ -154,9 +154,11 @@ export async function checkCsvDescriptor(baseUrl: string, options: ReplayOptions
       signal: request.signal, cache: 'no-store', headers: { Accept: 'application/json' },
     })
     if (request.signal.aborted) throw request.signal.reason
+    if (response.status >= 500) throw new ReplayError('NETWORK')
+    if (!response.ok) throw new ReplayError('CSV_DESCRIPTOR_MISMATCH')
     const value = await response.json()
     if (request.signal.aborted) throw request.signal.reason
-    if (!response.ok || !matchesCsvDescriptor(value?.csv_compatibility)) throw new ReplayError('CSV_DESCRIPTOR_MISMATCH')
+    if (!matchesCsvDescriptor(value?.csv_compatibility)) throw new ReplayError('CSV_DESCRIPTOR_MISMATCH')
   } catch (cause) {
     if (request.signal.aborted) throw new ReplayError(request.signal.reason?.name === 'TimeoutError' ? 'TIMEOUT' : 'CANCELLED')
     if (cause instanceof ReplayError) throw cause

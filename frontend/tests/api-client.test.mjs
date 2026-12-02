@@ -168,7 +168,8 @@ test('prepared schema check is a read-only GET with structural and identity chec
     await assert.rejects(checkCsvDescriptor('http://localhost', { fetcher: async () => reply(data) }), { code: 'CSV_DESCRIPTOR_MISMATCH' })
   }
   await assert.rejects(checkCsvDescriptor('http://localhost', { fetcher: async () => new Response('{broken') }), { code: 'CSV_DESCRIPTOR_MISMATCH' })
-  await assert.rejects(checkCsvDescriptor('http://localhost', { fetcher: async () => reply({}, 503) }), { code: 'CSV_DESCRIPTOR_MISMATCH' })
+  await assert.rejects(checkCsvDescriptor('http://localhost', { fetcher: async () => new Response('Unavailable', { status: 503 }) }), { code: 'NETWORK' })
+  await assert.rejects(checkCsvDescriptor('http://localhost', { fetcher: async () => reply({}, 404) }), { code: 'CSV_DESCRIPTOR_MISMATCH' })
   await assert.rejects(checkCsvDescriptor('http://localhost', { fetcher: async () => { throw Error('private') } }), { code: 'NETWORK' })
 })
 
