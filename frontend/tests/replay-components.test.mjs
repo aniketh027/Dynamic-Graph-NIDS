@@ -158,6 +158,10 @@ test('the demo event log distinguishes zero latency from an unreported latency',
 test('the prediction table declares each heading as a column header',()=>{
   const html=render(React.createElement(PredictionTable,{predictions:result.predictions}));
   assert.equal((html.match(/<th scope="col">/g)||[]).length,6);
+  const description = html.match(/<p id="([^"]+)" class="replay-helper">Window/);
+  assert.ok(description);
+  assert.ok(html.includes('aria-describedby="' + description[1] + '"'));
+  assert.match(html,/<caption class="sr-only">Replay window predictions<\/caption>/);
 });
 
 test('the skip link targets a focusable main element outside the normal tab order',()=>{
