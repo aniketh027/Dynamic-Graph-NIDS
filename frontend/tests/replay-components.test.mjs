@@ -227,3 +227,9 @@ test('demo controls stay hidden while CSV work is in progress',()=>{
   }
   assert.match(render(React.createElement(DemoControls),{phase:'prepared'}), /Start demo/);
 });
+
+test('an empty demo event log renders its empty state without an empty table',()=>{
+  const html=render(React.createElement(EventsPanel),undefined,true);
+  assert.match(html,/No matching demo events/);
+  assert.doesNotMatch(html,/<table/);
+});
