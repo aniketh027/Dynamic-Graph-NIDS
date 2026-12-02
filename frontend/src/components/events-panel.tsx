@@ -18,7 +18,7 @@ export function EventsPanel({ full = false }: { full?: boolean }) {
   const searchTerm = search.trim().toLowerCase()
   const filtered = useMemo(() => demo.events.filter(event => (severity === 'all' || severity === event.severity)
     && (kind === 'all' || (kind === 'benign' ? event.severity === 'safe' : ['high', 'critical'].includes(event.severity)))
-    && `${event.title} ${event.component} ${event.id} ${event.description}`.toLowerCase().includes(searchTerm)), [demo.events, severity, kind, searchTerm])
+    && `${event.title} ${event.component} ${event.id} ${event.description} ${event.prediction ?? ''}`.toLowerCase().includes(searchTerm)), [demo.events, severity, kind, searchTerm])
   const rows = full ? filtered : filtered.slice(0, 5)
   return <Panel title={full ? 'Event investigation' : 'Recent events'} subtitle={demo.enabled ? 'DEMO · Deterministic synthetic events' : 'Pipeline events and intrusion activity'}
     action={full ? <StatusBadge tone={demo.enabled ? 'info' : 'neutral'}>{demo.enabled ? 'DEMO DATA' : 'No session'}</StatusBadge> : <Link className="text-link" to="/intrusion-alerts">View all<ArrowUpRight size={13} aria-hidden="true" /></Link>} className="events-panel">
