@@ -101,6 +101,7 @@ test('severity legend appears only in demo, never idle or real replay',()=>{
   assert.doesNotMatch(idle,/Event severity legend|Filter event severity/)
   const demo=render(React.createElement(IntrusionAlerts),{phase:'idle',result:null},true)
   assert.match(demo,/Event severity legend/);assert.match(demo,/CRITICAL/);assert.match(demo,/DEMO DATA/)
+  assert.match(demo,/aria-label="Filter event kind"/)
 })
 test('explicit mock presentation replaces real authenticity on all replay result surfaces',()=>{
   for(const component of [React.createElement(ReplayResults,{result,dashboard:true}),React.createElement(IntrusionAlerts),React.createElement(Dashboard),React.createElement(RealIntrusionDetails,{result,event:result.predictions[0]})]){
