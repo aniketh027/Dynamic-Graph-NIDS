@@ -43,11 +43,14 @@ export class ReplaySession {
       else if (file.size === 0) code = 'EMPTY_FILE'
       else if (file.size > CSV_SCHEMA.limits.source_bytes) code = 'FILE_TOO_LARGE'
     }
-    this.update({ ...initial(), file, phase: code ? 'validation_error' : file ? 'file_selected' : 'idle', error: code ? new ReplayError(code) : null })
-    if (!file || code) return
+    if (!file || code) {
+      this.update({ ...initial(), file, phase: code ? 'validation_error' : 'idle', error: code ? new ReplayError(code) : null })
+      return
+    }
     const request = new AbortController(), generation = ++this.generation
     this.request = request
-    this.update({ phase: 'inspecting' })
+    this.update({ ...initial(), file, phase: 'inspecting' })
+    if (generation !== this.generation) return
     try {
       const result = await this.local(file, 'inspect', request.signal)
       if (generation !== this.generation) return

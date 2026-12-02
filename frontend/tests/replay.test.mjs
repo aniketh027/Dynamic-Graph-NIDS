@@ -313,3 +313,21 @@ test('a worker cannot publish empty prepared bytes as a valid CSV', async () => 
   assert.equal(session.getSnapshot().preparedFile, null)
   assert.equal(session.getSnapshot().error?.code, 'LOCAL_CSV_ERROR')
 })
+
+test('a selection cancelled by a listener never starts obsolete local inspection', async () => {
+  let inspections = 0
+  const session = new ReplaySession('http://localhost', client(), async () => {
+    inspections++
+    return { profile: 'canonical_78' }
+  })
+  const phases = []
+  session.subscribe(() => {
+    const { phase } = session.getSnapshot()
+    phases.push(phase)
+    if (phase === 'inspecting') session.cancel()
+  })
+  await session.select(file)
+  assert.deepEqual(phases, ['inspecting', 'preparation_error'])
+  assert.equal(inspections, 0)
+  assert.equal(session.getSnapshot().error?.code, 'LOCAL_CANCELLED')
+})
