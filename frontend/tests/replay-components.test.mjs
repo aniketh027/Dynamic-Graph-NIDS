@@ -87,6 +87,7 @@ test('file row state is neutral before validation, amber during validation, gree
     ['validating',null,null,'validating','Validation in progress'],
     ['validated',wire.validation,null,'validated','Backend validated'],
     ['analyzing',wire.validation,null,'validating','Analysis in progress'],
+    ['analysis_error',wire.validation,{code:'INFERENCE_FAILED',message:'Try again'},'error','Analysis not successful'],
     ['validation_error',null,{code:'INVALID_SCHEMA',message:'Invalid header'},'error','Validation not successful'],
     ['backend_offline',null,{code:'BACKEND_OFFLINE',message:'Offline'},'error','Validation not successful'],
     ['complete',wire.validation,null,'validated','Backend validated'],
