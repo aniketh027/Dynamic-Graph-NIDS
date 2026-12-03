@@ -19,9 +19,13 @@ export function TrafficFileInput() {
   const needsPreparation = sourceProfile === 'standard_80' || sourceProfile === 'extended_84'
   const removed = needsPreparation ? CSV_SCHEMA.profiles[sourceProfile].removed_metadata_fields : []
   const fileTone = phase === 'validating' || phase === 'analyzing' ? 'validating' : error ? 'error' : validation ? 'validated' : 'selected'
+  const rejectedLocally = phase === 'unsupported' || ['INVALID_FILE_TYPE', 'EMPTY_FILE', 'FILE_TOO_LARGE'].includes(error?.code ?? '')
   const fileStatus = phase === 'inspecting' ? 'Inspecting locally' : phase === 'preparing' ? 'Preparing locally'
     : phase === 'validating' ? 'Validation in progress' : phase === 'analyzing' ? 'Analysis in progress'
-      : error ? (validation ? 'Analysis not successful' : phase === 'preparation_error' ? 'Local processing not successful' : 'Validation not successful')
+      : error?.code === 'LOCAL_CANCELLED' ? 'Local processing cancelled'
+        : error?.code === 'CANCELLED' ? (validation ? 'Analysis cancelled' : 'Validation cancelled')
+        : rejectedLocally ? 'File rejected locally'
+        : error ? (validation ? 'Analysis not successful' : phase === 'preparation_error' ? 'Local processing not successful' : 'Validation not successful')
         : validation ? 'Backend validated'
           : preparedFile ? 'Prepared locally — backend validation required' : needsPreparation ? 'Source recognized; local preparation required'
             : 'Selected; schema not validated'

@@ -89,6 +89,11 @@ test('file row state is neutral before validation, amber during validation, gree
     ['analyzing',wire.validation,null,'validating','Analysis in progress'],
     ['analysis_error',wire.validation,{code:'INFERENCE_FAILED',message:'Try again'},'error','Analysis not successful'],
     ['validation_error',null,{code:'INVALID_SCHEMA',message:'Invalid header'},'error','Validation not successful'],
+    ['validation_error',null,{code:'EMPTY_FILE',message:'Empty file'},'error','File rejected locally'],
+    ['unsupported',null,{code:'UNSUPPORTED_CSV_FORMAT',message:'Unsupported format'},'error','File rejected locally'],
+    ['preparation_error',null,{code:'LOCAL_CANCELLED',message:'Cancelled locally'},'error','Local processing cancelled'],
+    ['validation_error',null,{code:'CANCELLED',message:'Request cancelled'},'error','Validation cancelled'],
+    ['analysis_error',wire.validation,{code:'CANCELLED',message:'Request cancelled'},'error','Analysis cancelled'],
     ['backend_offline',null,{code:'BACKEND_OFFLINE',message:'Offline'},'error','Validation not successful'],
     ['complete',wire.validation,null,'validated','Backend validated'],
   ]){
