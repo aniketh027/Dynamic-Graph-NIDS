@@ -157,6 +157,7 @@ test('the demo event log distinguishes zero latency from an unreported latency',
     {...event,id:'zero',latency:0}, {...event,id:'missing'}
   ]);
   assert.match(html,/<td>0\.0 ms<\/td>/);
+  assert.match(html,/aria-label="Sample event · Inspect zero"/);
   assert.match(html,/<td>—<\/td>/);
 });
 
