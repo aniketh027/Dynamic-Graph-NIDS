@@ -3,7 +3,7 @@ import { Bell, ChevronRight, CircleHelp, Cpu, Menu, Settings2, Shield, Unplug } 
 import { Link, NavLink, Outlet, matchPath, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { StatusBadge } from '@/components/status-badge'
 import { navigation } from '@/lib/navigation'
 import { projectFacts as facts } from '@/lib/project-facts'
@@ -89,11 +89,11 @@ export function AppShell() {
             <span className="topbar-divider" />
             <Popover>
               <PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label="Notifications"><Bell size={17} /></Button></PopoverTrigger>
-              <PopoverContent align="end" className="header-popover"><h2>Notifications</h2><p>{demo.enabled ? 'A frontend demo is active. All displayed events, scores and timings are synthetic.' : replay.result ? `${replay.result.intrusion_prediction_count} intrusion predictions in the latest session analysis.` : 'No completed analysis in this session.'}</p><Link to="/intrusion-alerts" className="text-link">Open intrusion alerts<ChevronRight size={12} aria-hidden="true" /></Link></PopoverContent>
+              <PopoverContent align="end" className="header-popover" aria-labelledby="notifications-title"><h2 id="notifications-title">Notifications</h2><p>{demo.enabled ? 'A frontend demo is active. All displayed events, scores and timings are synthetic.' : replay.result ? `${replay.result.intrusion_prediction_count} intrusion predictions in the latest session analysis.` : 'No completed analysis in this session.'}</p><PopoverClose asChild><Link to="/intrusion-alerts" className="text-link">Open intrusion alerts<ChevronRight size={12} aria-hidden="true" /></Link></PopoverClose></PopoverContent>
             </Popover>
             <Popover>
               <PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label="System information"><Settings2 size={17} /></Button></PopoverTrigger>
-              <PopoverContent align="end" className="header-popover"><h2>System information</h2><dl className="system-info"><div><dt>Workspace</dt><dd>Offline / file replay</dd></div><div><dt>Backend</dt><dd>{connectionLabel(backend)}</dd></div><div><dt>Adapter</dt><dd>{adapterLabel(backend)}</dd></div><div><dt>Traffic analysis</dt><dd>Bounded CSV replay</dd></div><div><dt>Live capture</dt><dd>Unsupported</dd></div><div><dt>Model family</dt><dd>HTGNN / GATv2</dd></div><div><dt>Input features</dt><dd>{facts.inputFeatures}</dd></div></dl><p>Demo mode uses synthetic frontend values.</p></PopoverContent>
+              <PopoverContent align="end" className="header-popover" aria-labelledby="system-information-title"><h2 id="system-information-title">System information</h2><dl className="system-info"><div><dt>Workspace</dt><dd>Offline / file replay</dd></div><div><dt>Backend</dt><dd>{connectionLabel(backend)}</dd></div><div><dt>Adapter</dt><dd>{adapterLabel(backend)}</dd></div><div><dt>Traffic analysis</dt><dd>Bounded CSV replay</dd></div><div><dt>Live capture</dt><dd>Unsupported</dd></div><div><dt>Model family</dt><dd>HTGNN / GATv2</dd></div><div><dt>Input features</dt><dd>{facts.inputFeatures}</dd></div></dl><p>Demo mode uses synthetic frontend values.</p></PopoverContent>
             </Popover>
           </div>
         </header>

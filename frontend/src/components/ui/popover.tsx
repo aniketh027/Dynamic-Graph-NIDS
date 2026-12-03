@@ -36,6 +36,8 @@ function PopoverContent({
   )
 }
 
+const PopoverClose = PopoverPrimitive.Close
+
 function PopoverAnchor({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
@@ -79,6 +81,7 @@ export {
   Popover,
   PopoverAnchor,
   PopoverContent,
+  PopoverClose,
   PopoverDescription,
   PopoverHeader,
   PopoverTitle,
