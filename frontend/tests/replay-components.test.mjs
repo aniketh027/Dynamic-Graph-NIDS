@@ -167,6 +167,7 @@ test('the prediction table declares each heading as a column header',()=>{
   const description = html.match(/<p id="([^"]+)" class="replay-helper">Window/);
   assert.ok(description);
   assert.ok(html.includes('aria-describedby="' + description[1] + '"'));
+  assert.ok(html.includes('aria-describedby="' + description[1] + '"><dl>'));
   assert.match(html,/<caption class="sr-only">Replay window predictions<\/caption>/);
 });
 
