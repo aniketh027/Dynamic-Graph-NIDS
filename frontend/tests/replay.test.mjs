@@ -332,6 +332,33 @@ test('a selection cancelled by a listener never starts obsolete local inspection
   assert.equal(session.getSnapshot().error?.code, 'LOCAL_CANCELLED')
 })
 
+test('cancellation during a replay state update prevents local work and uploads', async () => {
+  const neverStart = async () => assert.fail('Cancelled work was started')
+  const session = new ReplaySession('http://localhost', {
+    validateReplay: neverStart, analyzeReplay: neverStart,
+  }, canonicalInspection)
+  await session.select(file)
+  session.subscribe(() => {
+    if (session.getSnapshot().phase === 'validating') session.cancel()
+  })
+  await session.validate()
+  assert.equal(session.getSnapshot().error?.code, 'CANCELLED')
+
+  const source = sourceFile()
+  let preparationCalls = 0
+  const prepared = new ReplaySession('http://localhost', client(), async (_file, operation) => {
+    if (operation === 'prepare') preparationCalls++
+    return { profile: 'standard_80' }
+  })
+  await prepared.select(source)
+  prepared.subscribe(() => {
+    if (prepared.getSnapshot().phase === 'preparing') prepared.cancel()
+  })
+  await prepared.prepare()
+  assert.equal(prepared.getSnapshot().error?.code, 'LOCAL_CANCELLED')
+  assert.equal(preparationCalls, 0)
+})
+
 test('a filename that cannot be sent in the replay header gets a local error', async () => {
   const unicode = new File(['synthetic'], 'flows-測試.csv')
   await assert.rejects(validateReplay('http://localhost', unicode, {

@@ -67,6 +67,7 @@ export class ReplaySession {
     const request = new AbortController(), generation = ++this.generation
     this.request = request
     this.update({ phase: 'preparing', error: null, validation: null, result: null, selected: null, preparation: null })
+    if (generation !== this.generation) return
     try {
       const result = await this.local(file, 'prepare', request.signal)
       if (generation !== this.generation) return
@@ -110,6 +111,7 @@ export class ReplaySession {
     this.request = request
     const generation = ++this.generation
     this.update({ phase: analyze ? 'analyzing' : 'validating', error: null, result: null, selected: null, ...(analyze ? {} : { validation: null }) })
+    if (generation !== this.generation) return
     try {
       if (preparation) {
         await (this.client.checkCsvDescriptor ?? checkCsvDescriptor)(this.base, { signal: request.signal })
