@@ -221,6 +221,20 @@ test('the CSV workspace distinguishes a configuration error from an unreachable 
   assert.doesNotMatch(html,/Backend offline/);
 });
 
+test('overview pages describe the current replay capability', () => {
+  for (const [backend, message] of [
+    [{state:'checking',status:null}, 'Checking CSV replay availability'],
+    [{state:'offline',status:null,reason:'network'}, 'CSV replay requires a backend connection'],
+    [{state:'connected',status:{file_replay_supported:false}}, 'Connected backend does not support CSV replay'],
+    [{state:'connected',status:{file_replay_supported:true}}, 'CSV replay available in Analyze Traffic'],
+  ]) {
+    for (const Component of [Dashboard, NetworkMonitor]) {
+      const html = render(React.createElement(Component), {phase:'idle',result:null}, false, false, [], backend)
+      assert.ok(html.includes(message), message)
+    }
+  }
+})
+
 test('CSV upload controls respect the connected backend replay capability',()=>{
   const input={phase:'file_selected',file:new File(['x'],'flows.csv'),sourceProfile:'canonical_78'};
   const connected={state:'connected',status:{file_replay_supported:false}};

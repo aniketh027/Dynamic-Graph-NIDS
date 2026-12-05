@@ -19,7 +19,7 @@ import { GraphStructure } from '@/components/graph-structure'
 import { useDemo } from '@/lib/demo-context'
 import { demoPipelineStage } from '@/lib/demo-data'
 import { useBackend } from '@/lib/api/context'
-import { adapterLabel, connectionLabel } from '@/lib/api/client'
+import { adapterLabel, connectionLabel, replayAvailabilityLabel } from '@/lib/api/client'
 import { useReplay, useReplayPresentation } from '@/lib/replay-context'
 import { ReplayResults, PredictionTable } from '@/components/replay-results'
 import { intrusionPredictions } from '@/lib/replay-session'
@@ -45,8 +45,8 @@ export function NetworkMonitor() {
   const backend = useBackend()
   return <div className="page-content"><PageHeading eyebrow="NETWORK WORKSPACE" title="Network Monitor" description="Traffic visibility for future connected analysis sessions." action={<StatusBadge dot tone="warning">Capture not connected</StatusBadge>} />
     <div className="capture-status-strip"><span><strong>LIVE CAPTURE</strong>Not connected</span><span><strong>APPLICATION MODE</strong>Offline / file replay</span><span><strong>NETWORK INTERFACE</strong><Button variant="outline" size="sm" disabled>Selection coming later</Button></span></div><Panel title="Network activity" subtitle="No live capture backend is connected"><div className="monitor-empty"><div className="chart-grid" aria-hidden="true" /><EmptyState icon={Activity} title="Live capture not connected" description="Use traffic replay / analysis mode. Live packet capture is reserved for a future phase." action={analyzeLink} /></div></Panel>
-    <Panel title="Current capabilities" subtitle="Application UI and frozen input contract"><dl className="capabilities-grid"><div><dt>CSV / file replay</dt><dd>Strict 78-feature CSV · Bounded replay available</dd></div><div><dt>Validated input schema</dt><dd>{facts.inputFeatures} model-input features</dd></div><div><dt>Temporal window</dt><dd>{facts.windowSize} consecutive flow records in CSV row order</dd></div><div><dt>Model</dt><dd>{facts.model}</dd></div><div><dt>Inference mode</dt><dd>{facts.inferenceMode}</dd></div><div><dt>Live interface capture</dt><dd>Not connected · Future phase</dd></div></dl></Panel>
-    <div className="placeholder-note"><span className="tiny-dot" />{connectionLabel(backend)} · {adapterLabel(backend)} · Live capture unsupported · File replay available in Analyze Traffic; no live traffic is displayed.</div></div>
+    <Panel title="Current capabilities" subtitle="Application UI and frozen input contract"><dl className="capabilities-grid"><div><dt>CSV / file replay</dt><dd>{replayAvailabilityLabel(backend)}</dd></div><div><dt>Validated input schema</dt><dd>{facts.inputFeatures} model-input features</dd></div><div><dt>Temporal window</dt><dd>{facts.windowSize} consecutive flow records in CSV row order</dd></div><div><dt>Model</dt><dd>{facts.model}</dd></div><div><dt>Inference mode</dt><dd>{facts.inferenceMode}</dd></div><div><dt>Live interface capture</dt><dd>Not connected · Future phase</dd></div></dl></Panel>
+    <div className="placeholder-note"><span className="tiny-dot" />{connectionLabel(backend)} · {adapterLabel(backend)} · Live capture unsupported · No live traffic is displayed.</div></div>
 }
 
 export function IntrusionAlerts() {

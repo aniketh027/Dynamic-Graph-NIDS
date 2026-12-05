@@ -95,6 +95,14 @@ export function connectionLabel(connection: Connection): string {
   return connection.reason === 'configuration' ? 'Backend address is invalid' : 'Backend disconnected'
 }
 
+export function replayAvailabilityLabel(connection: Connection): string {
+  if (connection.state === 'checking') return 'Checking CSV replay availability'
+  if (connection.state === 'offline') return 'CSV replay requires a backend connection'
+  return connection.status.file_replay_supported
+    ? 'CSV replay available in Analyze Traffic'
+    : 'Connected backend does not support CSV replay'
+}
+
 export function adapterLabel(connection: Connection): string {
   if (connection.state !== 'connected') return 'Model adapter unavailable'
   switch (connection.status.model_adapter_state) {

@@ -11,7 +11,7 @@ import { useDemo } from '@/lib/demo-context'
 import { IntrusionDrawer } from '@/components/intrusion-drawer'
 import { ToastViewport } from '@/components/alert-card'
 import { useBackend } from '@/lib/api/context'
-import { adapterLabel, connectionLabel } from '@/lib/api/client'
+import { adapterLabel, connectionLabel, replayAvailabilityLabel } from '@/lib/api/client'
 import { useReplay, useReplayPresentation } from '@/lib/replay-context'
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -114,5 +114,5 @@ export function PageHeading({ eyebrow, title, description, action }: {
 
 export function BackendNotice() {
   const backend = useBackend()
-  return <div className="backend-notice" role="status"><Unplug size={14} aria-hidden="true" /><span><strong>{connectionLabel(backend)}.</strong> {adapterLabel(backend)}. Strict CSV replay is available in Analyze Traffic. Live capture is unsupported.</span><StatusBadge>File replay</StatusBadge></div>
+  return <div className="backend-notice" role="status"><Unplug size={14} aria-hidden="true" /><span><strong>{connectionLabel(backend)}.</strong> {adapterLabel(backend)}. {replayAvailabilityLabel(backend)}. Live capture is unsupported.</span><StatusBadge>File replay</StatusBadge></div>
 }
