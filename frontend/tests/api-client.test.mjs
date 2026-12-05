@@ -105,6 +105,21 @@ test('an early failure cancels the parallel request or response body', async () 
   }
 })
 
+test('a failed HTTP status cancels the other poll without waiting for its headers', async () => {
+  for (const failing of ['health', 'status']) {
+    let released = false
+    const result = await checkBackend(apiBaseUrl(), AbortSignal.timeout(1000), async (url, options) => {
+      if (url.endsWith('/' + failing)) return reply({}, 503)
+      return new Promise(resolve => options.signal.addEventListener('abort', () => {
+        released = true
+        resolve(reply({}))
+      }, { once: true }))
+    })
+    assert.equal(result.reason, 'http')
+    assert.equal(released, true)
+  }
+})
+
 test('a connection loss while reading JSON is classified as network failure', async () => {
   const result = await checkBackend(apiBaseUrl(), undefined, async () => ({ ok: true,
     json: async () => { throw new TypeError('connection lost') } }))

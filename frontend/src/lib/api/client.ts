@@ -57,14 +57,17 @@ export async function checkBackend(baseUrl: string, signal?: AbortSignal,
   const request = new AbortController()
   const relayAbort = () => request.abort(signal?.reason)
   signal?.addEventListener('abort', relayAbort, { once: true })
+  const httpFailure = Symbol('backend status HTTP failure')
   let parsing = false
   try {
     const options = { signal: request.signal, cache: 'no-store' as const, headers: { Accept: 'application/json' } }
-    const [health, status] = await Promise.all([
-      fetcher(`${baseUrl}/api/v1/health`, options), fetcher(`${baseUrl}/api/v1/status`, options),
-    ])
+    const get = async (endpoint: 'health' | 'status') => {
+      const response = await fetcher(`${baseUrl}/api/v1/${endpoint}`, options)
+      if (!response.ok) throw httpFailure
+      return response
+    }
+    const [health, status] = await Promise.all([get('health'), get('status')])
     if (signal?.aborted) return offline(failureReason(signal.reason, 'cancelled'))
-    if (!health.ok || !status.ok) return offline('http')
     parsing = true
     const [healthData, statusData] = await Promise.all([health.json(), status.json()])
     if (healthData?.status !== 'ok' || healthData?.service !== 'graphnids-backend' || !validStatus(statusData)) {
@@ -73,7 +76,8 @@ export async function checkBackend(baseUrl: string, signal?: AbortSignal,
     if (signal?.aborted) return offline(failureReason(signal.reason, 'cancelled'))
     return { state: 'connected', status: statusData }
   } catch (error) {
-    return offline(failureReason(error, parsing && error instanceof SyntaxError ? 'malformed' : 'network'))
+    const fallback = error === httpFailure ? 'http' : parsing && error instanceof SyntaxError ? 'malformed' : 'network'
+    return offline(failureReason(error, fallback))
   } finally {
     signal?.removeEventListener('abort', relayAbort)
     request.abort()
