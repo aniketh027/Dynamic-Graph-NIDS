@@ -21,6 +21,7 @@ export function IntrusionDrawer() {
         <SheetDescription>Frontend investigation preview. All event fields are synthetic.</SheetDescription>
       </SheetHeader>
       {event && <div className="inspector-scroll" role="region" aria-label="Intrusion details" tabIndex={0}>
+        <p className="inspector-note">{event.description}</p>
         <dl className="inspector-identity">
           <div><dt>Timestamp</dt><dd>{dateTime
             ? <time dateTime={dateTime}>{eventTime(event.timestamp)} IST</time>
