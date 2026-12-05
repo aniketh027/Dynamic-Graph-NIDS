@@ -147,6 +147,7 @@ test('local inspection and preparation show indeterminate local status and cance
   for(const phase of ['inspecting','preparing']) {
     const html=render(React.createElement(TrafficFileInput),{phase,file:new File(['source'],'source.csv'),sourceProfile:'extended_84',preparedFile:null,preparation:null,validation:null,error:null})
     assert.match(html,/Cancel local processing/);assert.match(html,/Browser worker only/)
+    assert.match(html,/selected-file-row file-validating/)
     assert.doesNotMatch(html,/RUNNING FROZEN HTGNN|Backend validated|\d+%/)
   }
 })
