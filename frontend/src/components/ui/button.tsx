@@ -45,6 +45,7 @@ function Button({
   variant = "default",
   size = "default",
   asChild = false,
+  type,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -54,6 +55,7 @@ function Button({
 
   return (
     <Comp
+      type={asChild ? type : type ?? "button"}
       data-slot="button"
       data-variant={variant}
       data-size={size}

@@ -15,6 +15,7 @@ const {DemoControls}=await import('../src/components/demo-controls.tsx')
 const {Dashboard}=await import('../src/pages/dashboard.tsx')
 const {IntrusionAlerts,NetworkMonitor,ModelPerformance,GraphOptimization}=await import('../src/pages/workspace-pages.tsx')
 const {AlertCard}=await import('../src/components/alert-card.tsx')
+const {Button}=await import('../src/components/ui/button.tsx')
 const {AppShell}=await import('../src/components/app-shell.tsx')
 const {eventTime}=await import('../src/lib/demo-data.ts')
 const {EventsPanel}=await import('../src/components/events-panel.tsx')
@@ -171,6 +172,12 @@ test('the prediction table declares each heading as a column header',()=>{
   assert.ok(html.includes('aria-describedby="' + description[1] + '"><dl>'));
   assert.match(html,/<caption class="sr-only">Replay window predictions<\/caption>/);
 });
+
+test('console buttons are non-submitting by default and honor an explicitly requested type', () => {
+  assert.match(render(React.createElement(Button, null, 'Open')), /<button type="button"/)
+  assert.match(render(React.createElement(Button, {type:'submit'}, 'Save')), /<button type="submit"/)
+  assert.doesNotMatch(render(React.createElement(Button, {asChild:true}, React.createElement('a', {href:'#'}))), /<a[^>]+type=/)
+})
 
 test('graph mode tabs name the selector and identify the active comparison panel', () => {
   const html = render(React.createElement(GraphOptimization))
