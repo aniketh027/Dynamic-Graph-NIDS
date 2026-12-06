@@ -41,7 +41,7 @@ test('table renders at most fifty rows and enables next page for 5000 prediction
   const predictions=Array.from({length:5000},(_,i)=>({...result.predictions[0],window_index:i}))
   const html=render(React.createElement(PredictionTable,{predictions}))
   assert.equal((html.match(/<tr>/g)||[]).length,51)
-  assert.match(html,/Page 1 of 100/);assert.match(html,/Inspect window 49/);assert.doesNotMatch(html,/Inspect window 50/)
+  assert.match(html,/Page 1 of 100 · Showing 1–50 of 5000 predictions/);assert.match(html,/Inspect window 49/);assert.doesNotMatch(html,/Inspect window 50/)
 })
 test('dashboard and alerts consume real session results even if demo is also enabled',()=>{
   for(const Component of [Dashboard,IntrusionAlerts]) {
@@ -78,7 +78,7 @@ test('zero intrusion predictions have no pagination; a single prediction still h
   assert.match(empty,/No intrusion predictions/)
   assert.doesNotMatch(empty,/<table|aria-label="Prediction table"|replay-pagination|Previous|Next|Page 1 of|Event severity legend/)
   const one=render(React.createElement(PredictionTable,{predictions:[result.predictions[0]]}))
-  assert.match(one,/Page 1 of 1/);assert.match(one,/Previous/);assert.match(one,/Next/)
+  assert.match(one,/Page 1 of 1 · Showing 1–1 of 1 predictions/);assert.match(one,/Previous/);assert.match(one,/Next/)
 })
 test('file row state is neutral before validation, amber during validation, green only after success',()=>{
   const base={file:new File(['x'],'sample.csv'),result:null,validation:null,error:null}
