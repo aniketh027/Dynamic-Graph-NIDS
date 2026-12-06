@@ -30,7 +30,7 @@ const { CSV_SCHEMA } = await import('../src/lib/csv-schema.generated.ts')
 function render(component,state={phase:'complete',result,selected:null},demo=false,mock=false,events=[],backend={state:'offline',status:null,reason:'network'}){
   return renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(LazyMotion,{features:domAnimation},
     React.createElement(BackendContext.Provider,{value:backend},
-      React.createElement(DemoContext.Provider,{value:{enabled:demo,events,mode:demo?'running':'idle',points:[],step:0,flowCount:0,reset:noop}},
+      React.createElement(DemoContext.Provider,{value:{runId:0,enabled:demo,events,mode:demo?'running':'idle',points:[],step:0,flowCount:0,reset:noop}},
         React.createElement(ReplayContext.Provider,{value:{state,session:{inspect:noop,select:noop},presentation:mock?'mock':undefined}},component))))))
 }
 test('real result summary uses returned counts, all classes, score label and no demo or performance metric',()=>{

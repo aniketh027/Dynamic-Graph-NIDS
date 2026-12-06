@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { DemoContext, type DemoSession, type Notice } from '@/lib/demo-context'
 import { makeDemoEvents, syntheticFlowRate, type Severity, type TrafficEvent, type TrafficPoint } from '@/lib/demo-data'
 
-type StreamState = { mode: DemoSession['mode']; epoch: number; step: number; points: TrafficPoint[]; flowCount: number }
-const emptyStream: StreamState = { mode: 'idle', epoch: 0, step: 0, points: [], flowCount: 0 }
+type StreamState = { runId: number; mode: DemoSession['mode']; epoch: number; step: number; points: TrafficPoint[]; flowCount: number }
+const emptyStream: StreamState = { runId: 0, mode: 'idle', epoch: 0, step: 0, points: [], flowCount: 0 }
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [stream, setStream] = useState<StreamState>(emptyStream)
@@ -33,14 +33,18 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const start = useCallback(() => {
     const epoch = Math.floor(Date.now() / 1000)
     const points = Array.from({ length: 31 }, (_, step) => ({ time: epoch - 30 + step, value: syntheticFlowRate(step) }))
-    setStream({ mode: 'running', epoch, step: 0, points, flowCount: 0 })
+    setStream(previous => ({ runId: previous.runId + 1, mode: 'running', epoch, step: 0, points, flowCount: 0 }))
     inspect(null)
     notify('info', 'Synthetic stream started', 'Frontend demo only. No file replay, model inference, or live capture is running.', true)
   }, [notify])
   const pause = useCallback(() => setStream(previous => ({ ...previous, mode: previous.mode === 'running' ? 'paused' : previous.mode })), [])
   const resume = useCallback(() => setStream(previous => ({ ...previous, mode: previous.mode === 'paused' ? 'running' : previous.mode })), [])
   const stop = useCallback(() => setStream(previous => ({ ...previous, mode: previous.mode === 'idle' ? 'idle' : 'stopped' })), [])
-  const reset = useCallback(() => { setStream(emptyStream); inspect(null); setNotice(null) }, [])
+  const reset = useCallback(() => {
+    setStream(previous => ({ ...emptyStream, runId: previous.runId }))
+    inspect(null)
+    setNotice(null)
+  }, [])
   const events = useMemo(() => stream.mode === 'idle' ? [] : makeDemoEvents(stream.epoch, stream.step), [stream.mode, stream.epoch, stream.step])
   const value = useMemo<DemoSession>(() => ({ ...stream, enabled: stream.mode !== 'idle', events, start, pause, resume, stop, reset,
     selectedEvent, inspect, notice, notify, dismissNotice }), [stream, events, start, pause, resume, stop, reset, selectedEvent, notice, notify, dismissNotice])

@@ -3,6 +3,7 @@ import type { Severity, TrafficEvent, TrafficPoint } from '@/lib/demo-data'
 
 export type Notice = { id: number; severity: Severity; title: string; description: string; demo: boolean }
 export type DemoSession = {
+  runId: number
   mode: 'idle' | 'running' | 'paused' | 'stopped'
   enabled: boolean
   step: number
