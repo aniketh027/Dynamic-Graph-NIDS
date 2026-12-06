@@ -13,7 +13,7 @@ const {ReplayResults,PredictionTable}=await import('../src/components/replay-res
 const {DetectionActivityPanel}=await import('../src/components/activity-panels.tsx')
 const {DemoControls}=await import('../src/components/demo-controls.tsx')
 const {Dashboard}=await import('../src/pages/dashboard.tsx')
-const {IntrusionAlerts,NetworkMonitor,ModelPerformance}=await import('../src/pages/workspace-pages.tsx')
+const {IntrusionAlerts,NetworkMonitor,ModelPerformance,GraphOptimization}=await import('../src/pages/workspace-pages.tsx')
 const {AlertCard}=await import('../src/components/alert-card.tsx')
 const {AppShell}=await import('../src/components/app-shell.tsx')
 const {eventTime}=await import('../src/lib/demo-data.ts')
@@ -171,6 +171,15 @@ test('the prediction table declares each heading as a column header',()=>{
   assert.ok(html.includes('aria-describedby="' + description[1] + '"><dl>'));
   assert.match(html,/<caption class="sr-only">Replay window predictions<\/caption>/);
 });
+
+test('graph mode tabs name the selector and identify the active comparison panel', () => {
+  const html = render(React.createElement(GraphOptimization))
+  assert.match(html, /role="tablist"[^>]+aria-label="Inference graph view"/)
+  const activeTab = html.match(/role="tab" aria-selected="true" aria-controls="([^"]+)"/)
+  assert.ok(activeTab)
+  assert.ok(html.includes('id="' + activeTab[1] + '"'))
+  assert.match(html, /role="tabpanel"/)
+})
 
 test('the skip link targets a focusable main element outside the normal tab order',()=>{
   const html=render(React.createElement(AppShell));
