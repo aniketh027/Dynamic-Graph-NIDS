@@ -200,6 +200,14 @@ test('demo chart and event clocks preserve IST across midnight',()=>{
   assert.equal(eventTime(18 * 3600 + 30 * 60),'00:00:00');
 });
 
+test('the demo detection ring fits both segments into one full circumference', () => {
+  const events = [{id:'benign',severity:'safe'}, {id:'attack',severity:'high'}]
+  const html = render(React.createElement(DetectionActivityPanel), undefined, true, false, events)
+  assert.equal((html.match(/pathLength="100"/g) || []).length, 2)
+  assert.equal((html.match(/stroke-dasharray="50 100"/g) || []).length, 2)
+  assert.match(html, /stroke-dashoffset="-50"/)
+})
+
 test('the demo detection chart shows an empty ring when there are no detection events',()=>{
   const event={id:'preparing',severity:'info',timestamp:0,source:'demo'};
   const html=render(React.createElement(DetectionActivityPanel),undefined,true,false,[event]);
