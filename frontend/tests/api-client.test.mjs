@@ -105,6 +105,14 @@ test('an early failure cancels the parallel request or response body', async () 
   }
 })
 
+test('a status body arriving after cancellation cannot override the cancellation reason', async () => {
+  const controller = new AbortController()
+  const result = await checkBackend(apiBaseUrl(), controller.signal, async url => url.endsWith('/health')
+    ? reply(healthy)
+    : { ok: true, json: async () => { controller.abort(); return {} } })
+  assert.deepEqual(result, { state: 'offline', status: null, reason: 'cancelled' })
+})
+
 test('a failed HTTP status cancels the other poll without waiting for its headers', async () => {
   for (const failing of ['health', 'status']) {
     let released = false

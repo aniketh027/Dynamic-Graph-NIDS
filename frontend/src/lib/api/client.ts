@@ -70,10 +70,10 @@ export async function checkBackend(baseUrl: string, signal?: AbortSignal,
     if (signal?.aborted) return offline(failureReason(signal.reason, 'cancelled'))
     parsing = true
     const [healthData, statusData] = await Promise.all([health.json(), status.json()])
+    if (signal?.aborted) return offline(failureReason(signal.reason, 'cancelled'))
     if (healthData?.status !== 'ok' || healthData?.service !== 'graphnids-backend' || !validStatus(statusData)) {
       return offline('malformed')
     }
-    if (signal?.aborted) return offline(failureReason(signal.reason, 'cancelled'))
     return { state: 'connected', status: statusData }
   } catch (error) {
     const fallback = error === httpFailure ? 'http' : parsing && error instanceof SyntaxError ? 'malformed' : 'network'
