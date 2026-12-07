@@ -79,7 +79,7 @@ test('zero intrusion predictions have no pagination; a single prediction still h
   assert.match(empty,/No intrusion predictions/)
   assert.doesNotMatch(empty,/<table|aria-label="Prediction table"|replay-pagination|Previous|Next|Page 1 of|Event severity legend/)
   const one=render(React.createElement(PredictionTable,{predictions:[result.predictions[0]]}))
-  assert.match(one,/Page 1 of 1 · Showing 1–1 of 1 predictions/);assert.match(one,/Previous/);assert.match(one,/Next/)
+  assert.match(one,/Page 1 of 1 · Showing 1 of 1 prediction</);assert.match(one,/Previous/);assert.match(one,/Next/)
 })
 test('file row state is neutral before validation, amber during validation, green only after success',()=>{
   const base={file:new File(['x'],'sample.csv'),result:null,validation:null,error:null}
