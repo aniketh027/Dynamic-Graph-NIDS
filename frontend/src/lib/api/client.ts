@@ -58,25 +58,32 @@ export async function checkBackend(baseUrl: string, signal?: AbortSignal,
   const relayAbort = () => request.abort(signal?.reason)
   signal?.addEventListener('abort', relayAbort, { once: true })
   const httpFailure = Symbol('backend status HTTP failure')
-  let parsing = false
+  const malformed = Symbol('invalid backend status response')
   try {
     const options = { signal: request.signal, cache: 'no-store' as const, headers: { Accept: 'application/json' } }
     const get = async (endpoint: 'health' | 'status') => {
       const response = await fetcher(`${baseUrl}/api/v1/${endpoint}`, options)
+      request.signal.throwIfAborted()
       if (!response.ok) throw httpFailure
-      return response
+      try {
+        return await response.json()
+      } catch (error) {
+        if (error instanceof SyntaxError) throw malformed
+        throw error
+      }
     }
-    const [health, status] = await Promise.all([get('health'), get('status')])
-    if (signal?.aborted) return offline(failureReason(signal.reason, 'cancelled'))
-    parsing = true
-    const [healthData, statusData] = await Promise.all([health.json(), status.json()])
-    if (signal?.aborted) return offline(failureReason(signal.reason, 'cancelled'))
-    if (healthData?.status !== 'ok' || healthData?.service !== 'graphnids-backend' || !validStatus(statusData)) {
-      return offline('malformed')
-    }
+    const health = get('health').then(data => {
+      if (data?.status !== 'ok' || data?.service !== 'graphnids-backend') throw malformed
+    })
+    const status = get('status').then(data => {
+      if (!validStatus(data)) throw malformed
+      return data
+    })
+    const [, statusData] = await Promise.all([health, status])
+    request.signal.throwIfAborted()
     return { state: 'connected', status: statusData }
   } catch (error) {
-    const fallback = error === httpFailure ? 'http' : parsing && error instanceof SyntaxError ? 'malformed' : 'network'
+    const fallback = error === httpFailure ? 'http' : error === malformed ? 'malformed' : 'network'
     return offline(failureReason(error, fallback))
   } finally {
     signal?.removeEventListener('abort', relayAbort)

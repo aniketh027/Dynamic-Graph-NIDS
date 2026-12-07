@@ -113,6 +113,21 @@ test('a status body arriving after cancellation cannot override the cancellation
   assert.deepEqual(result, { state: 'offline', status: null, reason: 'cancelled' })
 })
 
+test('an invalid backend response body cancels the sibling body read', async () => {
+  for (const invalid of ['health', 'status']) {
+    let released = false
+    const result = await checkBackend(apiBaseUrl(), AbortSignal.timeout(1000), async (url, options) => {
+      if (url.endsWith('/' + invalid)) return reply({})
+      return { ok: true, json: () => new Promise(resolve => options.signal.addEventListener('abort', () => {
+        released = true
+        resolve(url.endsWith('/health') ? healthy : status)
+      }, { once: true })) }
+    })
+    assert.deepEqual(result, { state: 'offline', status: null, reason: 'malformed' })
+    assert.equal(released, true)
+  }
+})
+
 test('a failed HTTP status cancels the other poll without waiting for its headers', async () => {
   for (const failing of ['health', 'status']) {
     let released = false
