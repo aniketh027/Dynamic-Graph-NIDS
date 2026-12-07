@@ -16,8 +16,8 @@ export function AlertCard({ severity, title, description, demo = false, timestam
       <div className="alert-meta"><StatusBadge tone={severityTone(severity)}>{severity.toUpperCase()}</StatusBadge>{demo && <span className="demo-text">DEMO EVENT</span>}{timestamp !== undefined && (dateTime
         ? <time dateTime={dateTime}>{eventTime(timestamp)} IST</time>
         : <span>Time unavailable</span>)}</div>
-      <h3>{title}</h3><p>{description}</p>{onInspect && <Button variant="link" size="sm" onClick={onInspect}>Inspect event</Button>}
-    </div>{onDismiss && <Button variant="ghost" size="icon-sm" aria-label="Dismiss notification" onClick={onDismiss}><X /></Button>}
+      <h3>{title}</h3><p>{description}</p>{onInspect && <Button variant="link" size="sm" aria-label={`Inspect event: ${title}`} onClick={onInspect}>Inspect event</Button>}
+    </div>{onDismiss && <Button variant="ghost" size="icon-sm" aria-label={`Dismiss ${title}`} onClick={onDismiss}><X /></Button>}
   </div>
 }
 
