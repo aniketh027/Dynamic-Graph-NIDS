@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, Logs, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { Panel } from '@/components/panel'
@@ -15,6 +15,14 @@ export function EventsPanel({ full = false }: { full?: boolean }) {
   const [search, setSearch] = useState('')
   const [severity, setSeverity] = useState('all')
   const [kind, setKind] = useState('all')
+  const searchInput = useRef<HTMLInputElement>(null)
+  const hasFilters = search.length > 0 || severity !== 'all' || kind !== 'all'
+  const clearFilters = () => {
+    setSearch('')
+    setSeverity('all')
+    setKind('all')
+    searchInput.current?.focus()
+  }
   const searchTerm = search.trim().toLowerCase()
   const filtered = useMemo(() => demo.events.filter(event => (severity === 'all' || severity === event.severity)
     && (kind === 'all' || (kind === 'benign' ? event.severity === 'safe' : ['high', 'critical'].includes(event.severity)))
@@ -22,9 +30,10 @@ export function EventsPanel({ full = false }: { full?: boolean }) {
   const rows = full ? filtered : filtered.slice(0, 5)
   return <Panel title={full ? 'Event investigation' : 'Recent events'} subtitle={demo.enabled ? 'DEMO · Deterministic synthetic events' : 'Pipeline events and intrusion activity'}
     action={full ? <StatusBadge tone={demo.enabled ? 'info' : 'neutral'}>{demo.enabled ? 'DEMO DATA' : 'No session'}</StatusBadge> : <Link className="text-link" to="/intrusion-alerts">View all<ArrowUpRight size={13} aria-hidden="true" /></Link>} className="events-panel">
-    <div className="event-controls"><label className="event-search"><Search size={13} aria-hidden="true" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search events…" aria-label="Search events" /></label>
+    <div className="event-controls"><label className="event-search"><Search size={13} aria-hidden="true" /><input ref={searchInput} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search events…" aria-label="Search events" /></label>
       <Select value={severity} onValueChange={setSeverity}><SelectTrigger className="compact-select severity-select" aria-label="Filter event severity"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All severity</SelectItem>{['info', 'safe', 'warning', 'high', 'critical', 'error'].map(value => <SelectItem key={value} value={value}>{value.toUpperCase()}</SelectItem>)}</SelectContent></Select>
       {full && <Tabs value={kind} onValueChange={setKind}><TabsList aria-label="Filter event kind"><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="benign">Benign</TabsTrigger><TabsTrigger value="attack">Attack</TabsTrigger></TabsList></Tabs>}
+      {hasFilters && <Button variant="ghost" size="sm" onClick={clearFilters}>Clear filters</Button>}
     </div>
     {rows.length > 0 && <div className="events-table-wrap"><table className="events-table"><caption className="sr-only">{demo.enabled ? 'Demo event log. All values are synthetic.' : 'Event log. No analysis is connected.'}</caption><thead><tr>{['Severity', 'Time', 'Component', 'Event', 'Model score', 'Latency'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>
       {rows.map(event => {
