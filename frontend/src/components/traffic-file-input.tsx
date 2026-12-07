@@ -61,7 +61,7 @@ export function TrafficFileInput() {
       <Button variant="outline" onClick={() => inputRef.current?.click()}><FolderOpen size={14} />{file ? 'Replace file' : 'Browse files'}</Button>
       <span className="dropzone-note">80/84-column sources require explicit local preparation · No PCAP or arbitrary CICFlowMeter CSV</span>
     </div>
-    {file && <div className={`selected-file-row file-${fileTone}`}><FileSpreadsheet size={20} aria-hidden="true" /><div><strong>{file.name}</strong><span>{(file.size / 1024).toFixed(1)} KiB · {fileStatus}</span></div><Button variant="ghost" size="icon-sm" aria-label="Remove selected file" onClick={() => { setMultipleFiles(false); void session.select(null) }}><X /></Button></div>}
+    {file && <div className={`selected-file-row file-${fileTone}`}><FileSpreadsheet size={20} aria-hidden="true" /><div><strong>{file.name}</strong><span role="status">{(file.size / 1024).toFixed(1)} KiB · {fileStatus}</span></div><Button variant="ghost" size="icon-sm" aria-label="Remove selected file" onClick={() => { setMultipleFiles(false); void session.select(null) }}><X /></Button></div>}
     {!online && <p role="status" className="replay-notice">{backendNotice} Backend connection is required to validate and analyze. Local selection, preparation and demo remain available.</p>}
     {online && !replaySupported && <p role="status" className="replay-notice">The connected backend does not support CSV replay. You can still select and prepare files locally.</p>}
     {needsPreparation && !preparedFile && <section className="replay-preparation" aria-label="Local CSV preparation"><h3>Source format recognized · {sourceProfile === 'standard_80' ? 'Standard 80 columns' : 'Extended 84 columns'}</h3>

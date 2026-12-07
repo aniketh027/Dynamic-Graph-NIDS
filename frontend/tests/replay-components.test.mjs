@@ -99,7 +99,8 @@ test('file row state is neutral before validation, amber during validation, gree
     ['complete',wire.validation,null,'validated','Backend validated'],
   ]){
     const html=render(React.createElement(TrafficFileInput),{...base,phase,validation,error})
-    assert.match(html,new RegExp('selected-file-row file-'+tone));assert.ok(html.includes(label))
+    assert.match(html,new RegExp('selected-file-row file-'+tone))
+    assert.match(html,new RegExp('<span role="status">[^<]+'+label+'</span>'))
     if(!validation)assert.doesNotMatch(html,/file-validated|Backend validated/)
   }
 })
