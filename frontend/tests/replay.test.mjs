@@ -55,6 +55,14 @@ test('network failure and malformed responses are typed', async () => {
   await assert.rejects(validateReplay('http://localhost', file, {fetcher: async () => reply({})}), {code:'MALFORMED'})
   await assert.rejects(validateReplay('file:///bad', file), {code:'CONFIGURATION'})
 })
+test('non-JSON responses distinguish server request failures from unreadable success data', async () => {
+  for (const [status, code] of [[502, 'INTERNAL_ERROR'], [200, 'MALFORMED']]) {
+    await assert.rejects(validateReplay('http://localhost', file, {
+      fetcher: async () => new Response('<html>Gateway response</html>', { status }),
+    }), { code })
+  }
+})
+
 test('analysis has an independent long deadline, aborts network and body parsing, cleans listener', async () => {
   assert.ok(ANALYSIS_TIMEOUT_MS >= 600000); assert.ok(ANALYSIS_TIMEOUT_MS > VALIDATION_TIMEOUT_MS)
   for (const parsing of [false, true]) {

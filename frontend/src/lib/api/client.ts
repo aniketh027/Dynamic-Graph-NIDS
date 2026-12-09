@@ -141,7 +141,10 @@ async function upload<T>(baseUrl: string, file: File, operation: 'validate' | 'a
       headers: { Accept: 'application/json', 'Content-Type': 'text/csv', 'X-Filename': file.name },
     })
     if (request.signal.aborted) throw request.signal.reason
-    const data = await response.json()
+    const data = await response.json().catch(error => {
+      if (!response.ok && error instanceof SyntaxError) throw new ReplayError('INTERNAL_ERROR')
+      throw error
+    })
     if (request.signal.aborted) throw request.signal.reason
     if (!response.ok) throw new ReplayError(typeof data?.error?.code === 'string' ? data.error.code : 'INTERNAL_ERROR')
     try { return decode(data) } catch { throw new ReplayError('MALFORMED') }
