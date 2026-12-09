@@ -42,6 +42,6 @@ export function EventsPanel({ full = false }: { full?: boolean }) {
       })}
     </tbody></table></div>}
     {rows.length === 0 && <EmptyState compact icon={Logs} title={demo.enabled ? 'No matching demo events' : 'Your event stream starts here'} description={demo.enabled ? 'Adjust your search or filters to inspect the synthetic event log.' : 'No events yet. Analysis events will appear when traffic data is processed.'} />}
-    <div className="events-footer"><span>{filtered.length} {demo.enabled ? 'demo events' : 'events'}{!full && filtered.length > 5 && ' · Latest 5 shown'}</span><span className="mono">{demo.enabled ? 'SYNTHETIC SCORES / TIMINGS' : 'SESSION —'}</span></div>
+    <div className="events-footer"><span>{filtered.length} {demo.enabled ? 'demo ' : ''}{filtered.length === 1 ? 'event' : 'events'}{!full && filtered.length > 5 && ' · Latest 5 shown'}</span><span className="mono">{demo.enabled ? 'SYNTHETIC SCORES / TIMINGS' : 'SESSION —'}</span></div>
   </Panel>
 }
