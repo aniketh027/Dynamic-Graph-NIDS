@@ -289,6 +289,13 @@ test('demo controls stay hidden while CSV work is in progress',()=>{
   assert.match(render(React.createElement(DemoControls),{phase:'prepared'}), /Start demo/);
 });
 
+test('the idle event stream does not offer filters without demo data', () => {
+  const idle = render(React.createElement(EventsPanel))
+  const demo = render(React.createElement(EventsPanel), undefined, true)
+  assert.doesNotMatch(idle, /Search events|Filter event severity/)
+  assert.match(demo, /Search events/)
+})
+
 test('an empty demo event log renders its empty state without an empty table',()=>{
   const html=render(React.createElement(EventsPanel),undefined,true);
   assert.match(html,/No matching demo events/);
