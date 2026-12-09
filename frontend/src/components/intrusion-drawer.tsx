@@ -14,7 +14,7 @@ export function IntrusionDrawer() {
   if (state.result) return <RealIntrusionDrawer />
   const dateTime = event ? eventDateTime(event.timestamp) : undefined
   return <Sheet open={Boolean(event)} onOpenChange={open => { if (!open) inspect(null) }}>
-    <SheetContent side="right" overlayClassName="inspector-backdrop" className={`intrusion-drawer inspector-${event?.severity ?? 'info'}`}>
+    <SheetContent side="right" restoreFocusToOpener overlayClassName="inspector-backdrop" className={`intrusion-drawer inspector-${event?.severity ?? 'info'}`}>
       <SheetHeader className="inspector-header"><p className="eyebrow">INTRUSION INSPECTOR</p>
         {event && <div className="inspector-badges"><StatusBadge tone={severityTone(event.severity)}>{event.severity.toUpperCase()}</StatusBadge><StatusBadge tone="info">DEMO EVENT</StatusBadge></div>}
         <SheetTitle>{event?.prediction ?? event?.title ?? 'Event details'}</SheetTitle>

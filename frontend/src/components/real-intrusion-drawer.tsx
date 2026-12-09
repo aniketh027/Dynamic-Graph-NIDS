@@ -7,7 +7,7 @@ export function RealIntrusionDrawer() {
   const presentation = useReplayPresentation()
   const { state: { selected: event, result }, session } = useReplay()
   return <Sheet open={Boolean(event && result)} onOpenChange={open => { if (!open) session.inspect(null) }}>
-    <SheetContent side="right" overlayClassName="inspector-backdrop" className="intrusion-drawer inspector-intrusion replay-inspector">
+    <SheetContent side="right" restoreFocusToOpener overlayClassName="inspector-backdrop" className="intrusion-drawer inspector-intrusion replay-inspector">
       <SheetHeader className="inspector-header"><p className="eyebrow">INTRUSION INSPECTOR</p><div className="inspector-badges"><StatusBadge tone="bad">INTRUSION</StatusBadge><StatusBadge>{presentation.badge}</StatusBadge><StatusBadge>{presentation.qualifier}</StatusBadge></div><SheetTitle>{event?.prediction_label ?? 'Prediction details'}</SheetTitle><SheetDescription>{presentation.description}</SheetDescription></SheetHeader>
       {event && result && <RealIntrusionDetails event={event} result={result} />}
       <div className="inspector-footer"><p>{presentation.mock ? 'Mock fixture · No model output' : 'File replay result · Current frontend session only'}</p></div>
