@@ -58,6 +58,7 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const contentRef = useRef<HTMLElement>(null)
   const lastPath = useRef(location.pathname)
+  const closedByNavigation = useRef(false)
 
   useEffect(() => {
     document.title = `${page} · GraphNIDS`
@@ -77,9 +78,20 @@ export function AppShell() {
           <div className="topbar-left">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild><Button variant="ghost" size="icon" className="mobile-menu" aria-label="Open navigation"><Menu /></Button></SheetTrigger>
-              <SheetContent side="left" className="mobile-sidebar">
+              <SheetContent side="left" className="mobile-sidebar" onCloseAutoFocus={event => {
+                if (!closedByNavigation.current) return
+                closedByNavigation.current = false
+                const heading = contentRef.current?.querySelector('h1')
+                if (heading) {
+                  event.preventDefault()
+                  heading.focus({ preventScroll: true })
+                }
+              }}>
                 <SheetHeader className="sr-only"><SheetTitle>Main navigation</SheetTitle><SheetDescription>Navigate the intrusion detection console.</SheetDescription></SheetHeader>
-                <SidebarContent onNavigate={() => setMobileOpen(false)} />
+                <SidebarContent onNavigate={() => {
+                  closedByNavigation.current = true
+                  setMobileOpen(false)
+                }} />
               </SheetContent>
             </Sheet>
             <span className="console-label">Console</span><ChevronRight size={13} className="breadcrumb-chevron" aria-hidden="true" /><span className="current-page">{page}</span>
