@@ -91,6 +91,10 @@ selection, consult the E.12 policy record and its E2 validation boundary. The
 final-results document brings the completed comparison together with its
 reporting limitations.
 
+## Try the console demo
+
+With the frontend dependencies installed, run `npm run dev` from `frontend` and choose **Start demo** on the dashboard. The demo uses synthetic traffic and runs without a backend connection.
+
 ## Safe verification
 
 The complete test suite includes real-data integration and training paths. For the reviewed release subset, use the isolated environment and exclude the exact real CUDA resource/training test:
