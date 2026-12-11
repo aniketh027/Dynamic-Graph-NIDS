@@ -136,7 +136,7 @@ test('structural descriptor comparison rejects missing, malformed and copied-has
 
 test('worker transport terminates on success, failure, abort, crash and late messages', async () => {
   const source = file('synthetic')
-  for (const mode of ['success', 'error', 'abort', 'crash', 'postError', 'invalid', 'messageError']) {
+  for (const mode of ['success', 'error', 'abort', 'crash', 'postError', 'invalid', 'messageError', 'blankError']) {
     const controller = new AbortController(); let terminations = 0, handler
     const port = { onmessage: null, onerror: null, terminate: () => terminations++, postMessage(message) {
       assert.equal(message.file, source); assert.equal(message.operation, 'inspect'); handler = this.onmessage
@@ -145,6 +145,7 @@ test('worker transport terminates on success, failure, abort, crash and late mes
     const promise = runCsvWorker(source, 'inspect', controller.signal, () => port)
     if (mode === 'success') port.onmessage({ data: { ok: true, result: { profile: 'canonical_78' } } })
     if (mode === 'error') port.onmessage({ data: { ok: false, code: 'LOCAL_CSV_ERROR' } })
+    if (mode === 'blankError') port.onmessage({ data: { ok: false, code: '' } })
     if (mode === 'invalid') port.onmessage({ data: { ok: true, result: {} } })
     if (mode === 'abort') controller.abort()
     if (mode === 'crash') port.onerror({ preventDefault() {} })

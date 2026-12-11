@@ -64,7 +64,7 @@ export function runCsvWorker(file: File, operation: CsvOperation, signal: AbortS
     worker.onmessageerror = () => finish(undefined, 'LOCAL_CSV_ERROR')
     worker.onmessage = event => {
       const data = event.data
-      if (data?.ok !== true) { finish(undefined, typeof data?.code === 'string' ? data.code : 'LOCAL_CSV_ERROR'); return }
+      if (data?.ok !== true) { finish(undefined, typeof data?.code === 'string' && data.code.trim() ? data.code : 'LOCAL_CSV_ERROR'); return }
       const value = data.result as WorkerResult
       if (!value || !['canonical_78', 'standard_80', 'extended_84'].includes(value.profile)
         || (operation === 'prepare' && (!(value.prepared instanceof ArrayBuffer) || !value.metadata))) {
