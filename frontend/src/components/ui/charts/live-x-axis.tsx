@@ -4,7 +4,7 @@ import { motion, useSpring } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useChart, useChartStable } from "./chart-context";
-import { hmsTimeFmt } from "./chart-formatters";
+import { hmsTimeFmt, timeAxisTicks } from "./chart-formatters";
 
 const TICKER_HALF_WIDTH = 50;
 const FADE_BUFFER = 20;
@@ -66,9 +66,7 @@ const LiveXAxisInner = memo(function LiveXAxisInner({
   const endMs = domain[1]?.getTime() ?? 0;
 
   const labels = useMemo(() => {
-    const step = (endMs - startMs) / (numTicks - 1);
-    return Array.from({ length: numTicks }, (_, i) => {
-      const t = startMs + i * step;
+    return timeAxisTicks(startMs, endMs, numTicks).map((t, i) => {
       const x = (xScale(new Date(t)) ?? 0) + margin.left;
       return { x, label: formatTime(t), stableKey: i };
     });

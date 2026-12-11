@@ -18,6 +18,7 @@ const {AlertCard}=await import('../src/components/alert-card.tsx')
 const {Button}=await import('../src/components/ui/button.tsx')
 const {AppShell}=await import('../src/components/app-shell.tsx')
 const {eventTime}=await import('../src/lib/demo-data.ts')
+const {timeAxisTicks}=await import('../src/components/ui/charts/chart-formatters.ts')
 const {EventsPanel}=await import('../src/components/events-panel.tsx')
 const {TrafficFileInput}=await import('../src/components/traffic-file-input.tsx')
 const {RealIntrusionDetails}=await import('../src/components/real-intrusion-drawer.tsx')
@@ -214,6 +215,12 @@ test('alert cards render the Unix epoch as a timestamp and omit unreported times
   const undated=render(React.createElement(AlertCard,props));
   assert.doesNotMatch(undated,/<time/);
 });
+
+test('a single chart axis label is centered and ordinary labels span the domain', () => {
+  assert.deepEqual(timeAxisTicks(100, 300, 0), [])
+  assert.deepEqual(timeAxisTicks(100, 300, 1), [200])
+  assert.deepEqual(timeAxisTicks(100, 300, 3), [100, 200, 300])
+})
 
 test('demo chart and event clocks preserve IST across midnight',()=>{
   assert.equal(eventTime(18 * 3600 + 29 * 60 + 59),'23:59:59');
