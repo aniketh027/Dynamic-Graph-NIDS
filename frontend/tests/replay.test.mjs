@@ -367,6 +367,14 @@ test('cancellation during a replay state update prevents local work and uploads'
   assert.equal(preparationCalls, 0)
 })
 
+test('CSV filenames that the request header would change are rejected before a request', async () => {
+  for (const name of [' flows.csv', 'flows.csv ', 'flow\ts.csv']) {
+    await assert.rejects(validateReplay('http://localhost', new File(['input'], name), {
+      fetcher: async () => assert.fail('Invalid filename must not reach the backend'),
+    }), { code: 'UNSUPPORTED_FILENAME' })
+  }
+})
+
 test('a filename that cannot be sent in the replay header gets a local error', async () => {
   const unicode = new File(['synthetic'], 'flows-測試.csv')
   await assert.rejects(validateReplay('http://localhost', unicode, {

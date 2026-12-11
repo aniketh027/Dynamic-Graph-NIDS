@@ -135,7 +135,9 @@ async function upload<T>(baseUrl: string, file: File, operation: 'validate' | 'a
     if (request.signal.aborted) throw request.signal.reason
     let base: string
     try { base = apiBaseUrl(baseUrl) } catch { throw new ReplayError('CONFIGURATION') }
-    if (/[^\u0000-\u00ff]/.test(file.name)) throw new ReplayError('UNSUPPORTED_FILENAME')
+    if (file.name !== file.name.trim() || /[\u0000-\u001f\u007f\u0100-\uffff]/.test(file.name)) {
+      throw new ReplayError('UNSUPPORTED_FILENAME')
+    }
     const response = await (options.fetcher ?? fetch)(`${base}/api/v1/replay/${operation}`, {
       method: 'POST', body: file, signal: request.signal, cache: 'no-store',
       headers: { Accept: 'application/json', 'Content-Type': 'text/csv', 'X-Filename': file.name },
