@@ -35,7 +35,7 @@ export function Dashboard() {
       </section>
       <div className="analytics-grid"><TrafficActivityPanel /><DetectionActivityPanel /></div>
       <PipelinePanel />
-      <div className="detail-grid"><EventsPanel /><GraphSummary /></div></>}
+      <div className="detail-grid"><EventsPanel key={demo.runId} /><GraphSummary /></div></>}
     </m.div>
   )
 }
