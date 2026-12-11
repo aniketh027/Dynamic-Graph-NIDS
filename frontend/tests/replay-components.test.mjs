@@ -232,6 +232,8 @@ test('the demo detection chart shows an empty ring when there are no detection e
   const event={id:'preparing',severity:'info',timestamp:0,source:'demo'};
   const html=render(React.createElement(DetectionActivityPanel),undefined,true,false,[event]);
   assert.match(html,/0 benign and 0 intrusion demo events/);
+  assert.match(html,/DEMO DETECTIONS/);
+  assert.match(html,/0 demo detections/);
   assert.match(html,/stroke-dasharray="2 17"/);
   assert.doesNotMatch(html,/NaN|Infinity/);
 });
