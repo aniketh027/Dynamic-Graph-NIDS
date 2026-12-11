@@ -30,7 +30,7 @@ export function PredictionTable({ predictions }: { predictions: Prediction[] }) 
   </div>
 }
 export function ClassDistribution({ result }: { result: AnalysisResponse }) {
-  return <Panel title="Class distribution" subtitle="Returned prediction counts · All model classes"><div className="replay-distribution">{Object.entries(result.prediction_class_counts).map(([label, count]) => <div key={label}><span>{label}</span><meter aria-label={`${label} predictions`} min={0} max={result.complete_window_count} value={count} /><strong>{count}</strong></div>)}</div></Panel>
+  return <Panel title="Class distribution" subtitle="Returned prediction counts · All model classes"><div className="replay-distribution">{Object.entries(result.prediction_class_counts).map(([label, count]) => <div key={label}><span>{label}</span><meter aria-label={`${label} predictions`} aria-valuetext={`${count} of ${result.complete_window_count}`} min={0} max={result.complete_window_count} value={count} /><strong>{count}</strong></div>)}</div></Panel>
 }
 export function ReplayResults({ result, dashboard = false }: { result: AnalysisResponse; dashboard?: boolean }) {
   const presentation = useReplayPresentation()

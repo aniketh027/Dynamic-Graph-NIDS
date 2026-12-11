@@ -35,6 +35,7 @@ function render(component,state={phase:'complete',result,selected:null},demo=fal
 }
 test('real result summary uses returned counts, all classes, score label and no demo or performance metric',()=>{
   const html=render(React.createElement(ReplayResults,{result}))
+  assert.match(html,/aria-label="Bot predictions" aria-valuetext="1 of 2"/)
   for(const text of ['REAL ANALYSIS','FROZEN MODEL','Model score','Trailing flows','SQL Injection','INTRUSION'])assert.ok(html.includes(text),text)
   assert.doesNotMatch(html,/SIMULATED|DEMO EVENT|confidence|probability|Critical|HIGH|Timestamp|Macro F1/)
 })
