@@ -285,6 +285,15 @@ test('CSV upload controls respect the connected backend replay capability',()=>{
   assert.doesNotMatch(available,/disabled=""[^>]*>Validate file/);
 });
 
+test('validation stays disabled until a CSV with an unsupported filename is replaced', () => {
+  const state = {phase:'validation_error', file:new File(['a'],'data.csv'), sourceProfile:'canonical_78',
+    error:{code:'UNSUPPORTED_FILENAME',message:'Rename the CSV'}}
+  const backend = {state:'connected',status:{file_replay_supported:true}}
+  const html = render(React.createElement(TrafficFileInput), state, false, false, [], backend)
+  assert.match(html, /disabled=""[^>]*>Validate file/)
+  assert.match(html, /Replace file/)
+})
+
 test('demo controls stay hidden while CSV work is in progress',()=>{
   for(const phase of ['inspecting','preparing','validating','analyzing']){
     assert.equal(render(React.createElement(DemoControls),{phase}), '');

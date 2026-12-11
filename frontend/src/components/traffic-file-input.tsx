@@ -92,7 +92,7 @@ export function TrafficFileInput() {
       {validation.complete_window_count === 0 && <p>At least five flow rows are needed to analyze. Replace this file with a complete window.</p>}
     </section>}
     <div className="replay-actions">
-      {!validation && <Button disabled={!file || !replaySupported || busy || !(sourceProfile === 'canonical_78' || preparedFile) || error?.code === 'INVALID_FILE_TYPE' || error?.code === 'FILE_TOO_LARGE'} onClick={() => { demo.reset(); void session.validate() }}>{preparedFile ? 'Validate prepared file' : 'Validate file'}</Button>}
+      {!validation && <Button disabled={!file || !replaySupported || busy || !(sourceProfile === 'canonical_78' || preparedFile) || error?.code === 'INVALID_FILE_TYPE' || error?.code === 'FILE_TOO_LARGE' || error?.code === 'UNSUPPORTED_FILENAME'} onClick={() => { demo.reset(); void session.validate() }}>{preparedFile ? 'Validate prepared file' : 'Validate file'}</Button>}
       {validation && phase !== 'complete' && <Button disabled={!replaySupported || busy || validation.complete_window_count === 0} onClick={() => { demo.reset(); void session.analyze() }}>Analyze traffic</Button>}
       {phase === 'preparation_error' && !sourceProfile && file && <Button variant="outline" onClick={() => { void session.select(file) }}>Retry local inspection</Button>}
       {busy && <Button variant="outline" onClick={session.cancel}>{localBusy ? 'Cancel local processing' : 'Cancel request'}</Button>}
