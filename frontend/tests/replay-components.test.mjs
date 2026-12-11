@@ -43,7 +43,7 @@ test('table renders at most fifty rows and enables next page for 5000 prediction
   const predictions=Array.from({length:5000},(_,i)=>({...result.predictions[0],window_index:i}))
   const html=render(React.createElement(PredictionTable,{predictions}))
   assert.equal((html.match(/<tr>/g)||[]).length,51)
-  assert.match(html,/Page 1 of 100 · Showing 1–50 of 5000 predictions/);assert.match(html,/Inspect window 49/);assert.doesNotMatch(html,/Inspect window 50/)
+  assert.match(html,/Page 1 of 100 · Showing 1–50 of 5000 predictions/);assert.match(html,/aria-haspopup="dialog" aria-label="Inspect window 49"/);assert.doesNotMatch(html,/Inspect window 50/)
 })
 test('dashboard and alerts consume real session results even if demo is also enabled',()=>{
   for(const Component of [Dashboard,IntrusionAlerts]) {
