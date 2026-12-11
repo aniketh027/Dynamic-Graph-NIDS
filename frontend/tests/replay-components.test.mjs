@@ -301,6 +301,11 @@ test('demo controls stay hidden while CSV work is in progress',()=>{
   assert.match(render(React.createElement(DemoControls),{phase:'prepared'}), /Start demo/);
 });
 
+test('the demo action identifies when starting it clears a selected CSV', () => {
+  const html = render(React.createElement(DemoControls), {phase:'file_selected',file:new File(['x'],'a.csv')})
+  assert.match(html, /Start demo \(clear selected file\)/)
+})
+
 test('a one-result demo search reports one event', () => {
   const event = {id:'demo',severity:'info',timestamp:0,component:'Test',title:'Example',description:'Fixture'}
   const html = render(React.createElement(EventsPanel), undefined, true, false, [event])
