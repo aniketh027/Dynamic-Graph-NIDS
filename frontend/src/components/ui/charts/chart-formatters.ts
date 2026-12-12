@@ -21,6 +21,7 @@ export const intFmt = new Intl.NumberFormat("en-US").format;
 
 export function timeAxisTicks(startMs: number, endMs: number, count: number) {
   if (!Number.isInteger(count) || count < 1) return [];
+  if (startMs === endMs) return [startMs];
   if (count === 1) return [startMs + (endMs - startMs) / 2];
   const step = (endMs - startMs) / (count - 1);
   return Array.from({ length: count }, (_, index) => startMs + index * step);
