@@ -14,11 +14,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   }, [])
   const dismissNotice = useCallback(() => setNotice(null), [])
 
+  const { mode, runId } = stream
   useEffect(() => {
-    if (stream.mode !== 'running') return
+    if (mode !== 'running') return
     const timer = window.setInterval(() => {
       setStream(previous => {
-        if (previous.mode !== 'running') return previous
+        if (previous.mode !== 'running' || previous.runId !== runId) return previous
         const step = previous.step + 1
         const value = syntheticFlowRate(step + 30)
         return { ...previous, step, flowCount: previous.flowCount + value,
@@ -26,7 +27,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       })
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [stream.mode])
+  }, [mode, runId])
 
   // A paused session retains its dataset. Stop also retains it for inspection;
   // reset clears points, events, the drawer and any demo notification together.
