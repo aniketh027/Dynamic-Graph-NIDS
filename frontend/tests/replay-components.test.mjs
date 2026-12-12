@@ -343,3 +343,11 @@ test('a paused demo keeps its stage visible without the animated pipeline partic
   assert.match(html, /aria-current="step" class="pipeline-step pipeline-current".*5-Flow Window/)
   assert.doesNotMatch(html, /pipeline-particle|pipeline-running/)
 })
+
+test('the selected traffic file shows small sizes without rounding to zero', () => {
+  for (const [length, size] of [[0, '0 bytes'], [1, '1 byte'], [12, '12 bytes'], [1024, '1.0 KiB']]) {
+    const file = new File(['x'.repeat(length)], 'sample.csv')
+    const html = render(React.createElement(TrafficFileInput), { phase: 'file_selected', file })
+    assert.ok(html.includes(`${size} · Selected; schema not validated`))
+  }
+})
