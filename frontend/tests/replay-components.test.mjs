@@ -320,6 +320,7 @@ test('a one-result demo search reports one event', () => {
   const event = {id:'demo',severity:'info',timestamp:0,component:'Test',title:'Example',description:'Fixture'}
   const html = render(React.createElement(EventsPanel), undefined, true, false, [event])
   assert.match(html, /class="events-footer"><span>1 demo event</)
+  assert.match(html, /class="events-table-wrap" tabindex="0" role="region" aria-label="Demo event table"/)
 })
 
 test('the idle event stream does not offer filters without demo data', () => {
