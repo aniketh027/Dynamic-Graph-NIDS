@@ -52,14 +52,21 @@ export function TrafficFileInput() {
   }
   const onChange = (event: ChangeEvent<HTMLInputElement>) => { choose(event.target.files); event.target.value = '' }
   const onDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (!event.dataTransfer.types.includes('Files')) return
     event.preventDefault()
-    setDragging(event.dataTransfer.types.includes('Files'))
+    event.dataTransfer.dropEffect = 'copy'
+    setDragging(true)
   }
   const onDragLeave = (event: DragEvent<HTMLDivElement>) => {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
     setDragging(false)
   }
-  const onDrop = (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(false); choose(event.dataTransfer.files) }
+  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    setDragging(false)
+    if (!event.dataTransfer.types.includes('Files')) return
+    event.preventDefault()
+    choose(event.dataTransfer.files)
+  }
   return <div className="file-input-area">
     <input ref={inputRef} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-label="Choose traffic CSV" onChange={onChange} />
     <div className={`traffic-dropzone${dragging ? ' dropzone-dragging' : ''}`} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
