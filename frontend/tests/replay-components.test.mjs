@@ -12,6 +12,7 @@ const {BackendContext}=await import('../src/lib/api/context.ts')
 const {ReplayResults,PredictionTable}=await import('../src/components/replay-results.tsx')
 const {DetectionActivityPanel}=await import('../src/components/activity-panels.tsx')
 const {DemoControls}=await import('../src/components/demo-controls.tsx')
+const {PipelinePanel}=await import('../src/components/pipeline-panel.tsx')
 const {Dashboard}=await import('../src/pages/dashboard.tsx')
 const {IntrusionAlerts,NetworkMonitor,ModelPerformance,GraphOptimization}=await import('../src/pages/workspace-pages.tsx')
 const {AlertCard}=await import('../src/components/alert-card.tsx')
@@ -28,10 +29,10 @@ result.predictions[0]={...result.predictions[0],prediction_label:'Bot',predictio
 result.benign_prediction_count=1;result.intrusion_prediction_count=1;result.prediction_class_counts.Benign=1;result.prediction_class_counts.Bot=1
 const noop=()=>{}
 const { CSV_SCHEMA } = await import('../src/lib/csv-schema.generated.ts')
-function render(component,state={phase:'complete',result,selected:null},demo=false,mock=false,events=[],backend={state:'offline',status:null,reason:'network'}){
+function render(component,state={phase:'complete',result,selected:null},demo=false,mock=false,events=[],backend={state:'offline',status:null,reason:'network'},demoState={}){
   return renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(LazyMotion,{features:domAnimation},
     React.createElement(BackendContext.Provider,{value:backend},
-      React.createElement(DemoContext.Provider,{value:{runId:0,enabled:demo,events,mode:demo?'running':'idle',points:[],step:0,flowCount:0,reset:noop}},
+      React.createElement(DemoContext.Provider,{value:{runId:0,enabled:demo,events,mode:demo?'running':'idle',points:[],step:0,flowCount:0,reset:noop,...demoState}},
         React.createElement(ReplayContext.Provider,{value:{state,session:{inspect:noop,select:noop},presentation:mock?'mock':undefined}},component))))))
 }
 test('real result summary uses returned counts, all classes, score label and no demo or performance metric',()=>{
@@ -335,3 +336,9 @@ test('an empty demo event log renders its empty state without an empty table',()
   assert.match(html,/No matching demo events/);
   assert.doesNotMatch(html,/<table/);
 });
+
+test('a paused demo keeps its stage visible without the animated pipeline particles', () => {
+  const html = render(React.createElement(PipelinePanel), undefined, true, false, [], undefined, { mode: 'paused', step: 4 })
+  assert.match(html, /aria-current="step" class="pipeline-step pipeline-current".*5-Flow Window/)
+  assert.doesNotMatch(html, /pipeline-particle|pipeline-running/)
+})

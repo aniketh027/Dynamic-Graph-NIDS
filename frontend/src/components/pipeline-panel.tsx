@@ -17,6 +17,7 @@ const steps = [
 export function PipelinePanel() {
   const demo = useDemo()
   const active = demo.mode === 'running'
+  const showStage = active || demo.mode === 'paused'
   const stage = demoPipelineStage(demo.step)
   const result = demo.events.find(event => event.prediction)
   const predictionTone = result?.severity === 'safe' ? ' pipeline-benign'
@@ -26,9 +27,9 @@ export function PipelinePanel() {
       action={<StatusBadge dot tone={demo.enabled ? 'info' : 'neutral'}>{demo.enabled ? `DEMO · ${demo.mode.toUpperCase()}` : 'Idle'}</StatusBadge>} className={`pipeline-panel${active ? ' pipeline-running' : ''}`}>
       <ol className="pipeline-steps" aria-label="Intrusion detection pipeline">
         {steps.map(({ title, detail, icon: Icon }, index) => (
-          <li key={title} aria-current={active && index === stage ? 'step' : undefined} className={`pipeline-step${active && index === stage ? ` pipeline-current${[1, 3].includes(index) ? ' pipeline-amber' : index === 5 ? predictionTone : ''}` : active && index < stage ? ' pipeline-complete' : ''}`}>
+          <li key={title} aria-current={showStage && index === stage ? 'step' : undefined} className={`pipeline-step${showStage && index === stage ? ` pipeline-current${[1, 3].includes(index) ? ' pipeline-amber' : index === 5 ? predictionTone : ''}` : showStage && index < stage ? ' pipeline-complete' : ''}`}>
             <div className="pipeline-node"><span className="pipeline-number">0{index + 1}</span><Icon size={21} strokeWidth={1.5} aria-hidden="true" /></div>
-            <h3>{title}</h3><p>{active && index === 5 && stage === 5 && result?.prediction ? `DEMO · ${result.prediction}` : detail}</p>
+            <h3>{title}</h3><p>{showStage && index === 5 && stage === 5 && result?.prediction ? `DEMO · ${result.prediction}` : detail}</p>
             {index < steps.length - 1 && <span className="pipeline-connection" aria-hidden="true"><span className="connection-line" /><ArrowRight size={12} />{active && <span className="pipeline-particle" style={{ animationDelay: `${index * 0.2}s` }} />}</span>}
           </li>
         ))}
