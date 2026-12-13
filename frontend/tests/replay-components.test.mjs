@@ -14,7 +14,7 @@ const {DetectionActivityPanel}=await import('../src/components/activity-panels.t
 const {DemoControls}=await import('../src/components/demo-controls.tsx')
 const {PipelinePanel}=await import('../src/components/pipeline-panel.tsx')
 const {Dashboard}=await import('../src/pages/dashboard.tsx')
-const {IntrusionAlerts,NetworkMonitor,ModelPerformance,GraphOptimization}=await import('../src/pages/workspace-pages.tsx')
+const {AnalyzeTraffic,IntrusionAlerts,NetworkMonitor,ModelPerformance,GraphOptimization}=await import('../src/pages/workspace-pages.tsx')
 const {AlertCard}=await import('../src/components/alert-card.tsx')
 const {Button}=await import('../src/components/ui/button.tsx')
 const {AppShell}=await import('../src/components/app-shell.tsx')
@@ -350,4 +350,15 @@ test('the selected traffic file shows small sizes without rounding to zero', () 
     const html = render(React.createElement(TrafficFileInput), { phase: 'file_selected', file })
     assert.ok(html.includes(`${size} · Selected; schema not validated`))
   }
+})
+
+test('Analyze Traffic keeps the paused demo scanner visible without running its animation', () => {
+  const state = { phase: 'idle' }
+  const paused = render(React.createElement(AnalyzeTraffic), state, true, false, [], undefined, { mode: 'paused', step: 4 })
+  assert.match(paused, /DEMO · PREPARING 5-FLOW WINDOWS/)
+  assert.doesNotMatch(paused, /scanner-active/)
+  const running = render(React.createElement(AnalyzeTraffic), state, true, false, [], undefined, { step: 4 })
+  assert.match(running, /scanner-active/)
+  const stopped = render(React.createElement(AnalyzeTraffic), state, true, false, [], undefined, { mode: 'stopped', step: 4 })
+  assert.doesNotMatch(stopped, /DEMO · PREPARING 5-FLOW WINDOWS/)
 })

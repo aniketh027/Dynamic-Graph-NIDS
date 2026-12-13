@@ -31,6 +31,8 @@ export function AnalyzeTraffic() {
   const { state, session } = useReplay()
   useEffect(() => () => session.cancel(), [session])
   const backend = useBackend()
+  const running = demo.mode === 'running'
+  const showScanner = running || demo.mode === 'paused'
   const stage = demoPipelineStage(demo.step)
   const preparing = stage >= 1 && stage <= 3
   const scannerLabel = ['SCANNING TRAFFIC FLOWS', 'VALIDATING TRAFFIC FILE', 'PREPARING 5-FLOW WINDOWS', 'BUILDING GRAPH', 'ANALYSIS PREVIEW', 'PREDICTION PREVIEW'][stage]
@@ -38,7 +40,7 @@ export function AnalyzeTraffic() {
     {state.result && <ReplayResults result={state.result} />}<Panel title="Traffic input" subtitle="CSV / file replay workspace">
       <TrafficFileInput />
       <section className="input-contract"><h3>INPUT CONTRACT</h3><dl className="input-contract-grid"><div><dt>Required schema</dt><dd>{facts.inputFeatures} model-input features</dd></div><div><dt>Temporal window</dt><dd>{facts.windowSize} consecutive flow records in CSV row order</dd></div><div><dt>Prediction target</dt><dd>5th / final flow</dd></div><div><dt>Inference graph</dt><dd>{facts.retainedFeatures} retained feature nodes</dd></div><div><dt>Backend</dt><dd>{connectionLabel(backend)}</dd></div><div><dt>Model adapter</dt><dd>{adapterLabel(backend)}</dd></div><div><dt>Traffic analysis</dt><dd>Bounded CSV replay</dd></div></dl></section>
-    </Panel><DemoControls />{demo.mode === 'running' && <Panel className="demo-scanner-panel" title={preparing ? 'Demo preparation state' : 'Demo analysis state'} subtitle="DEMO / SIMULATED · Frontend only"><ProcessingScanner variant={preparing ? 'crosshair' : 'radar'} active compact label={`DEMO · ${scannerLabel}`} description="Synthetic interface animation only. No file is processed and no backend progress is measured." /></Panel>}{demo.enabled && <PipelinePanel />}</div>
+    </Panel><DemoControls />{showScanner && <Panel className="demo-scanner-panel" title={preparing ? 'Demo preparation state' : 'Demo analysis state'} subtitle="DEMO / SIMULATED · Frontend only"><ProcessingScanner variant={preparing ? 'crosshair' : 'radar'} active={running} compact label={`DEMO · ${scannerLabel}`} description="Synthetic interface animation only. No file is processed and no backend progress is measured." /></Panel>}{demo.enabled && <PipelinePanel />}</div>
 }
 
 export function NetworkMonitor() {
