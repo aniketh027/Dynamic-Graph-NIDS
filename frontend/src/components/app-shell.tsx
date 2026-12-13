@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Bell, ChevronRight, CircleHelp, Cpu, Menu, Settings2, Shield, Unplug } from 'lucide-react'
 import { Link, NavLink, Outlet, matchPath, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import { useBackend } from '@/lib/api/context'
 import { adapterLabel, connectionLabel, replayAvailabilityLabel } from '@/lib/api/client'
 import { useReplay, useReplayPresentation } from '@/lib/replay-context'
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({ onNavigate }: { onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const backend = useBackend()
   return (
     <>
@@ -88,7 +88,8 @@ export function AppShell() {
                 }
               }}>
                 <SheetHeader className="sr-only"><SheetTitle>Main navigation</SheetTitle><SheetDescription>Navigate the intrusion detection console.</SheetDescription></SheetHeader>
-                <SidebarContent onNavigate={() => {
+                <SidebarContent onNavigate={event => {
+                  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
                   closedByNavigation.current = true
                   setMobileOpen(false)
                 }} />
