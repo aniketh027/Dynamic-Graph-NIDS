@@ -205,7 +205,7 @@ test('alert card actions identify the event they act on', () => {
   const html = render(React.createElement(AlertCard, {
     severity:'info', title:'Synthetic alert', description:'Fixture', onInspect:noop, onDismiss:noop,
   }))
-  assert.match(html, /aria-label="Inspect event: Synthetic alert"/)
+  assert.match(html, /aria-haspopup="dialog" aria-label="Inspect event: Synthetic alert"/)
   assert.match(html, /aria-label="Dismiss Synthetic alert"/)
 })
 
