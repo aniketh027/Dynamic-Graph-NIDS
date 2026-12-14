@@ -274,7 +274,7 @@ h1:focus { outline: none; }
   .pipeline-step h3 { font-size: 9px; }
   .pipeline-step p { font-size: 8px; }
   .app-footer { padding: 14px 17px; flex-wrap: wrap; font-size: 7px; }
-  .mobile-sidebar { display: flex; flex-direction: column; width: 264px; max-width: 85vw; padding: 0; gap: 0; background: #0f1217; }
+  .mobile-sidebar { display: flex; flex-direction: column; width: 264px; max-width: 85vw; padding: 0; gap: 0; background: #0f1217; overflow-y: auto; overscroll-behavior: contain; }
   .mobile-sidebar .brand { margin-top: 15px; height: 68px; }
   .mobile-sidebar .sidebar-bottom { margin-top: auto; }
   .page-heading .analyze-button { margin-top: 18px; }
