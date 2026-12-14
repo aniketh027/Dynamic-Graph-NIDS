@@ -36,6 +36,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 button:not(:disabled), a { cursor: pointer; }
 a, button { transition: background-color 150ms, color 150ms, border-color 150ms; }
 :is(a, button):focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+:is(.events-table-wrap, .replay-table-scroll, .inspector-scroll):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
 h1:focus { outline: none; }
 ::selection { background: #2850a0; color: #fff; }
 .mono { font-family: var(--font-mono); }
