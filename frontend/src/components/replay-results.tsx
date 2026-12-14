@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { AnalysisResponse, Prediction } from '@/lib/api/replay'
 import { intrusionPredictions, predictionPage, PREDICTIONS_PER_PAGE } from '@/lib/replay-session'
 import { useReplay, useReplayPresentation } from '@/lib/replay-context'
@@ -9,6 +9,14 @@ import { Button } from '@/components/ui/button'
 
 export function PredictionTable({ predictions }: { predictions: Prediction[] }) {
   const [page, setPage] = useState(0)
+  const previousButton = useRef<HTMLButtonElement>(null)
+  const nextButton = useRef<HTMLButtonElement>(null)
+  const focusAfterPage = useRef<'previous' | 'next' | null>(null)
+  useLayoutEffect(() => {
+    if (focusAfterPage.current === 'previous') previousButton.current?.focus({ preventScroll: true })
+    if (focusAfterPage.current === 'next') nextButton.current?.focus({ preventScroll: true })
+    focusAfterPage.current = null
+  }, [page])
   const descriptionId = useId()
   const { session } = useReplay()
   if (predictions.length === 0) return <p className="replay-notice">No intrusion predictions in this analysis.</p>
@@ -26,7 +34,13 @@ export function PredictionTable({ predictions }: { predictions: Prediction[] }) 
       <dl><div><dt>Prediction</dt><dd>{p.prediction_label}</dd></div><div><dt>Status</dt><dd><StatusBadge tone={p.is_attack ? 'bad' : 'good'}>{p.is_attack ? 'INTRUSION' : 'BENIGN'}</StatusBadge></dd></div><div><dt>Window</dt><dd>{p.window_index}</dd></div><div><dt>Target flow</dt><dd>{p.target_flow_index}</dd></div><div><dt>Model score</dt><dd>{p.model_score.toFixed(4)}</dd></div></dl>
       {p.is_attack && <Button variant="outline" size="sm" aria-haspopup="dialog" aria-label={`Inspect window ${p.window_index}`} onClick={() => session.inspect(p)}>Inspect</Button>}
     </article>)}</div>
-    <div className="replay-pagination"><Button variant="outline" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>Previous</Button><span role="status">Page {current + 1} of {pages} · Showing {visibleRange} of {predictions.length} {predictionLabel}</span><Button variant="outline" size="sm" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>Next</Button></div>
+    <div className="replay-pagination"><Button ref={previousButton} variant="outline" size="sm" disabled={current === 0} onClick={() => {
+      if (current === 1) focusAfterPage.current = 'next'
+      setPage(current - 1)
+    }}>Previous</Button><span role="status">Page {current + 1} of {pages} · Showing {visibleRange} of {predictions.length} {predictionLabel}</span><Button ref={nextButton} variant="outline" size="sm" disabled={current + 1 >= pages} onClick={() => {
+      if (current + 2 === pages) focusAfterPage.current = 'previous'
+      setPage(current + 1)
+    }}>Next</Button></div>
   </div>
 }
 export function ClassDistribution({ result }: { result: AnalysisResponse }) {
