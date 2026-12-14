@@ -12,7 +12,7 @@ export function TrafficFileInput() {
   const inputRef = useRef<HTMLInputElement>(null)
   const browseRef = useRef<HTMLButtonElement>(null)
   const [dragging, setDragging] = useState(false)
-  const [multipleFiles, setMultipleFiles] = useState(false)
+  const [multipleFilesRun, setMultipleFilesRun] = useState<number | null>(null)
   const demo = useDemo()
   const { state, session } = useReplay()
   const backend = useBackend()
@@ -40,13 +40,13 @@ export function TrafficFileInput() {
     : backend.state === 'offline' && backend.reason === 'configuration' ? 'Backend address is invalid.' : 'Backend offline.'
   const choose = (files: FileList | null) => {
     if (!files?.length) return
-    setMultipleFiles(files.length > 1)
+    setMultipleFilesRun(files.length > 1 ? demo.runId : null)
     if (files.length > 1) return
     demo.reset()
     void session.select(files[0])
   }
   const removeFile = () => {
-    setMultipleFiles(false)
+    setMultipleFilesRun(null)
     void session.select(null)
     browseRef.current?.focus()
   }
@@ -89,7 +89,7 @@ export function TrafficFileInput() {
         <div><dt>Source SHA-256 · local only</dt><dd>{preparation.source_sha256}</dd></div><div><dt>Prepared SHA-256</dt><dd>{preparation.prepared_sha256}</dd></div></dl>
       <p>Record order and decoded feature text preserved. No rows removed, units changed, values imputed or transforms applied. Source linkage is calculated locally; the backend authenticates only the prepared upload.</p>
     </section>}
-    {multipleFiles && <p role="alert" className="replay-error">{replayMessages.MULTIPLE_FILES}</p>}
+    {multipleFilesRun === demo.runId && <p role="alert" className="replay-error">{replayMessages.MULTIPLE_FILES}</p>}
     {error && <p role="alert" className="replay-error"><strong>{error.code}</strong> · {error.message}</p>}
     {validation && <section className="replay-validation" aria-label="Validation metadata"><h3>File validated</h3><dl className="input-contract-grid">
       <div><dt>Flow rows</dt><dd>{validation.flow_row_count}</dd></div><div><dt>Features</dt><dd>{validation.canonical_feature_count}</dd></div>
