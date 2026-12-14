@@ -219,6 +219,8 @@ test('alert cards render the Unix epoch as a timestamp and omit unreported times
 
 test('a single chart axis label is centered and ordinary labels span the domain', () => {
   assert.deepEqual(timeAxisTicks(100, 300, 0), [])
+  assert.deepEqual(timeAxisTicks(NaN, 300, 3), [])
+  assert.deepEqual(timeAxisTicks(100, Infinity, 1), [])
   assert.deepEqual(timeAxisTicks(100, 300, 1), [200])
   assert.deepEqual(timeAxisTicks(100, 100, 5), [100])
   assert.deepEqual(timeAxisTicks(100, 300, 3), [100, 200, 300])
