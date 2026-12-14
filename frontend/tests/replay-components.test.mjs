@@ -19,7 +19,7 @@ const {AlertCard}=await import('../src/components/alert-card.tsx')
 const {Button}=await import('../src/components/ui/button.tsx')
 const {AppShell}=await import('../src/components/app-shell.tsx')
 const {eventTime}=await import('../src/lib/demo-data.ts')
-const {timeAxisTicks}=await import('../src/components/ui/charts/chart-formatters.ts')
+const {hmsTimeFmt,timeAxisTicks}=await import('../src/components/ui/charts/chart-formatters.ts')
 const {EventsPanel}=await import('../src/components/events-panel.tsx')
 const {TrafficFileInput}=await import('../src/components/traffic-file-input.tsx')
 const {RealIntrusionDetails}=await import('../src/components/real-intrusion-drawer.tsx')
@@ -361,4 +361,8 @@ test('Analyze Traffic keeps the paused demo scanner visible without running its 
   assert.match(running, /scanner-active/)
   const stopped = render(React.createElement(AnalyzeTraffic), state, true, false, [], undefined, { mode: 'stopped', step: 4 })
   assert.doesNotMatch(stopped, /DEMO · PREPARING 5-FLOW WINDOWS/)
+})
+
+test('the shared chart clock displays midnight without a 24-hour rollover', () => {
+  assert.equal(hmsTimeFmt.format(new Date(2026, 0, 1, 0, 0, 5)), '00:00:05')
 })

@@ -13,7 +13,7 @@ export const hmsTimeFmt = new Intl.DateTimeFormat("en-US", {
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
-  hour12: false,
+  hourCycle: "h23",
 });
 
 // `Intl.NumberFormat.prototype.format` is a bound getter — safe to extract.
