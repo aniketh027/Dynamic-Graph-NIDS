@@ -3,7 +3,7 @@ import { Bell, ChevronRight, CircleHelp, Cpu, Menu, Settings2, Shield, Unplug } 
 import { Link, NavLink, Outlet, matchPath, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { StatusBadge } from '@/components/status-badge'
 import { navigation } from '@/lib/navigation'
 import { projectFacts as facts } from '@/lib/project-facts'
@@ -13,6 +13,10 @@ import { ToastViewport } from '@/components/alert-card'
 import { useBackend } from '@/lib/api/context'
 import { adapterLabel, connectionLabel, replayAvailabilityLabel } from '@/lib/api/client'
 import { useReplay, useReplayPresentation } from '@/lib/replay-context'
+
+function isNavigationClick(event: MouseEvent<HTMLAnchorElement>) {
+  return !(event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+}
 
 function SidebarContent({ onNavigate }: { onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const backend = useBackend()
@@ -56,9 +60,18 @@ export function AppShell() {
   const location = useLocation()
   const page = navigation.find(item => matchPath(item.path, location.pathname))?.title ?? 'Page not found'
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
   const contentRef = useRef<HTMLElement>(null)
   const lastPath = useRef(location.pathname)
   const closedByNavigation = useRef(false)
+  const closedNotificationsByNavigation = useRef(false)
+  const focusPageHeading = (event: Event) => {
+    const heading = contentRef.current?.querySelector('h1')
+    if (heading) {
+      event.preventDefault()
+      heading.focus({ preventScroll: true })
+    }
+  }
 
   useEffect(() => {
     document.title = `${page} · GraphNIDS`
@@ -81,15 +94,11 @@ export function AppShell() {
               <SheetContent side="left" className="mobile-sidebar" onCloseAutoFocus={event => {
                 if (!closedByNavigation.current) return
                 closedByNavigation.current = false
-                const heading = contentRef.current?.querySelector('h1')
-                if (heading) {
-                  event.preventDefault()
-                  heading.focus({ preventScroll: true })
-                }
+                focusPageHeading(event)
               }}>
                 <SheetHeader className="sr-only"><SheetTitle>Main navigation</SheetTitle><SheetDescription>Navigate the intrusion detection console.</SheetDescription></SheetHeader>
                 <SidebarContent onNavigate={event => {
-                  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+                  if (!isNavigationClick(event)) return
                   closedByNavigation.current = true
                   setMobileOpen(false)
                 }} />
@@ -100,9 +109,17 @@ export function AppShell() {
           <div className="topbar-actions">
             <span className={`environment-label${demo.enabled ? ' environment-demo' : ''}`}><span className="tiny-dot" />{demo.enabled ? `DEMO · ${demo.mode === 'running' ? 'SIMULATED' : demo.mode.toUpperCase()}` : replay.result ? `${presentation.badge} · ${presentation.qualifier}` : presentation.mock ? `${presentation.badge} · ${presentation.qualifier}` : replay.phase === 'analyzing' ? 'REAL ANALYSIS · PROCESSING' : 'FILE REPLAY'}</span>
             <span className="topbar-divider" />
-            <Popover>
+            <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
               <PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label="Notifications"><Bell size={17} /></Button></PopoverTrigger>
-              <PopoverContent align="end" className="header-popover" aria-labelledby="notifications-title"><h2 id="notifications-title">Notifications</h2><p>{demo.enabled ? 'A frontend demo is active. All displayed events, scores and timings are synthetic.' : replay.result ? `${replay.result.intrusion_prediction_count} intrusion predictions in the latest session analysis.` : 'No completed analysis in this session.'}</p><PopoverClose asChild><Link to="/intrusion-alerts" className="text-link">Open intrusion alerts<ChevronRight size={12} aria-hidden="true" /></Link></PopoverClose></PopoverContent>
+              <PopoverContent align="end" className="header-popover" aria-labelledby="notifications-title" onCloseAutoFocus={event => {
+                if (!closedNotificationsByNavigation.current) return
+                closedNotificationsByNavigation.current = false
+                focusPageHeading(event)
+              }}><h2 id="notifications-title">Notifications</h2><p>{demo.enabled ? 'A frontend demo is active. All displayed events, scores and timings are synthetic.' : replay.result ? `${replay.result.intrusion_prediction_count} intrusion predictions in the latest session analysis.` : 'No completed analysis in this session.'}</p><Link to="/intrusion-alerts" className="text-link" onClick={event => {
+                if (!isNavigationClick(event)) return
+                closedNotificationsByNavigation.current = true
+                setNotificationsOpen(false)
+              }}>Open intrusion alerts<ChevronRight size={12} aria-hidden="true" /></Link></PopoverContent>
             </Popover>
             <Popover>
               <PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label="System information"><Settings2 size={17} /></Button></PopoverTrigger>
