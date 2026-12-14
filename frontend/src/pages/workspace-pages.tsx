@@ -30,6 +30,13 @@ export function AnalyzeTraffic() {
   const demo = useDemo()
   const { state, session } = useReplay()
   useEffect(() => () => session.cancel(), [session])
+  useEffect(() => {
+    const preventFileNavigation = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes('Files')) event.preventDefault()
+    }
+    window.addEventListener('drop', preventFileNavigation)
+    return () => window.removeEventListener('drop', preventFileNavigation)
+  }, [])
   const backend = useBackend()
   const running = demo.mode === 'running'
   const showScanner = running || demo.mode === 'paused'
