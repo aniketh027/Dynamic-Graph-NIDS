@@ -50,6 +50,10 @@ export function TrafficFileInput() {
     void session.select(null)
     browseRef.current?.focus()
   }
+  const cancel = () => {
+    session.cancel()
+    browseRef.current?.focus()
+  }
   const onChange = (event: ChangeEvent<HTMLInputElement>) => { choose(event.target.files); event.target.value = '' }
   const onDragOver = (event: DragEvent<HTMLDivElement>) => {
     if (!event.dataTransfer.types.includes('Files')) return
@@ -103,7 +107,7 @@ export function TrafficFileInput() {
       {!validation && <Button disabled={!file || !replaySupported || busy || !(sourceProfile === 'canonical_78' || preparedFile) || error?.code === 'INVALID_FILE_TYPE' || error?.code === 'FILE_TOO_LARGE' || error?.code === 'UNSUPPORTED_FILENAME'} onClick={() => { demo.reset(); void session.validate() }}>{preparedFile ? 'Validate prepared file' : 'Validate file'}</Button>}
       {validation && phase !== 'complete' && <Button disabled={!replaySupported || busy || validation.complete_window_count === 0} onClick={() => { demo.reset(); void session.analyze() }}>Analyze traffic</Button>}
       {phase === 'preparation_error' && !sourceProfile && file && <Button variant="outline" onClick={() => { void session.select(file) }}>Retry local inspection</Button>}
-      {busy && <Button variant="outline" onClick={session.cancel}>{localBusy ? 'Cancel local processing' : 'Cancel request'}</Button>}
+      {busy && <Button variant="outline" onClick={cancel}>{localBusy ? 'Cancel local processing' : 'Cancel request'}</Button>}
       <span className="replay-helper">Selecting a file clears the previous session result. Validation uploads the canonical CSV to the configured backend. Leaving Analyze Traffic cancels pending work; settled results stay in this session.</span>
     </div>
     <div role="status" aria-live="polite">{busy && <ProcessingScanner active compact variant={phase === 'analyzing' ? 'radar' : 'crosshair'} label={localBusy ? phase === 'inspecting' ? 'INSPECTING CSV LOCALLY' : 'PREPARING CSV LOCALLY' : phase === 'validating' ? 'VALIDATING TRAFFIC FILE' : 'RUNNING FROZEN HTGNN INFERENCE'} description={localBusy ? 'Browser worker only. No source upload or model computation.' : phase === 'validating' ? 'Checking schema and replay contract. No model inference in validation.' : 'Analysis in progress. CPU processing may take several minutes. Server phase and percentage are not available.'} />}</div>
