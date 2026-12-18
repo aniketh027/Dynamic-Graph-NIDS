@@ -32,8 +32,8 @@ const fixtures: Omit<TrafficEvent, 'id' | 'timestamp' | 'source'>[] = [
   { severity: 'critical', component: 'alert-engine', title: 'DDoS event preview', description: 'Simulated DDoS alert. This is not a recorded intrusion or research result.', prediction: 'DDoS (simulated)', modelScore: 0.93, latency: 3.1 },
 ]
 
-export function makeDemoEvents(epoch: number, step: number): TrafficEvent[] {
-  const count = 6 + Math.floor(step / 5)
+export function makeDemoEvents(epoch: number, newEvents: number): TrafficEvent[] {
+  const count = 6 + newEvents
   return Array.from({ length: Math.min(count, 24) }, (_, index) => {
     const ordinal = count - index - 1
     return { ...fixtures[ordinal % fixtures.length], id: `DEMO-W${String(ordinal + 1).padStart(4, '0')}`,

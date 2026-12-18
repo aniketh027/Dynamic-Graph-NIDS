@@ -46,8 +46,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     inspect(null)
     setNotice(null)
   }, [])
-  const events = useMemo(() => stream.mode === 'idle' ? [] : makeDemoEvents(stream.epoch, stream.step), [stream.mode, stream.epoch, stream.step])
-  const value = useMemo<DemoSession>(() => ({ ...stream, enabled: stream.mode !== 'idle', events, start, pause, resume, stop, reset,
-    selectedEvent, inspect, notice, notify, dismissNotice }), [stream, events, start, pause, resume, stop, reset, selectedEvent, notice, notify, dismissNotice])
+  const enabled = mode !== 'idle'
+  const { epoch, step } = stream
+  const newEvents = Math.floor(step / 5)
+  const events = useMemo(() => enabled ? makeDemoEvents(epoch, newEvents) : [], [enabled, epoch, newEvents])
+  const value = useMemo<DemoSession>(() => ({ ...stream, enabled, events, start, pause, resume, stop, reset,
+    selectedEvent, inspect, notice, notify, dismissNotice }), [stream, enabled, events, start, pause, resume, stop, reset, selectedEvent, notice, notify, dismissNotice])
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>
 }
