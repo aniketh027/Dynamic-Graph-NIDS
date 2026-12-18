@@ -5,17 +5,16 @@ import { LiveXAxis } from '@/components/ui/charts/live-x-axis'
 import { LiveYAxis } from '@/components/ui/charts/live-y-axis'
 import { ChartTooltip } from '@/components/ui/charts/tooltip/chart-tooltip'
 import { useDemo } from '@/lib/demo-context'
-import { eventTime } from '@/lib/demo-data'
+import { eventDateTime, eventTime } from '@/lib/demo-data'
 
 function TrafficTooltip({ point }: { point: Record<string, unknown> }) {
   // The live registry accepts Unix seconds, then exposes tooltip points as Date.
-  const time = point.date instanceof Date && Number.isFinite(point.date.getTime())
-    ? `${eventTime(point.date.getTime() / 1000)} IST`
-    : 'Time unavailable'
+  const seconds = point.date instanceof Date ? point.date.getTime() / 1000 : NaN
+  const dateTime = eventDateTime(seconds)
   const value = typeof point.value === 'number' && Number.isFinite(point.value) ? Math.round(point.value) : null
   return <div className="traffic-tooltip"><span>DEMO · SYNTHETIC</span>
     <strong>{value === null ? 'Flow rate unavailable' : `${value} flow records / s`}</strong>
-    <small>{time}</small></div>
+    <small>{dateTime ? <time dateTime={dateTime}>{eventTime(seconds)} IST</time> : 'Time unavailable'}</small></div>
 }
 
 export default function StreamingTrafficChart({ seconds }: { seconds: number }) {
