@@ -21,8 +21,10 @@ function TrafficTooltip({ point }: { point: Record<string, unknown> }) {
 export default function StreamingTrafficChart({ seconds }: { seconds: number }) {
   const demo = useDemo()
   const reducedMotion = useReducedMotion()
-  const value = demo.points.at(-1)?.value ?? 0
-  return <div className="stream-chart" role="img" aria-label={`Synthetic traffic chart. Latest value ${value} flow records per second. ${seconds}-second window. ${demo.mode}.`}>
+  const lastValue = demo.points.at(-1)?.value
+  const latest = lastValue === undefined ? 'Latest value unavailable.' : `Latest value ${lastValue} flow records per second.`
+  const value = lastValue ?? 0
+  return <div className="stream-chart" role="img" aria-label={`Synthetic traffic chart. ${latest} ${seconds}-second window. ${demo.mode}.`}>
     <LiveLineChart data={demo.points} value={value} window={seconds} paused={demo.mode !== 'running'} nowOffsetUnits={0.5}
       lerpSpeed={reducedMotion ? 1 : 0.08} margin={{ top: 26, left: 43, right: 54, bottom: 32 }} className="bklit-traffic-chart" style={{ height: '100%', touchAction: 'pan-y' }}>
       <LiveLine dataKey="value" stroke="var(--blue)" strokeWidth={2} pulse={!reducedMotion && demo.mode === 'running'} dotSize={3} badge formatValue={number => `${Math.round(number)}`} />
