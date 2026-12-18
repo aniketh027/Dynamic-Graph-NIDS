@@ -331,7 +331,7 @@ test('the idle event stream does not offer filters without demo data', () => {
   const idle = render(React.createElement(EventsPanel))
   const demo = render(React.createElement(EventsPanel), undefined, true)
   assert.doesNotMatch(idle, /Search events|Filter event severity/)
-  assert.match(demo, /Search events/)
+  assert.match(demo, /type="search"[^>]*aria-label="Search events"/)
 })
 
 test('an empty demo event log renders its empty state without an empty table',()=>{
