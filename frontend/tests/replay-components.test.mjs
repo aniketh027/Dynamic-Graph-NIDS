@@ -368,3 +368,9 @@ test('Analyze Traffic keeps the paused demo scanner visible without running its 
 test('the shared chart clock displays midnight without a 24-hour rollover', () => {
   assert.equal(hmsTimeFmt.format(new Date(2026, 0, 1, 0, 0, 5)), '00:00:05')
 })
+
+test('validated file metadata exposes the full SHA-256 digest to assistive technology', () => {
+  const validation = wire.validation
+  const html = render(React.createElement(TrafficFileInput), { phase: 'validated', validation })
+  assert.ok(html.includes(`<span aria-hidden="true">${validation.sha256.slice(0, 16)}…</span><span class="sr-only">${validation.sha256}</span>`))
+})

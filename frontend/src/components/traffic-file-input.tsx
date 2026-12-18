@@ -94,7 +94,7 @@ export function TrafficFileInput() {
     {validation && <section className="replay-validation" aria-label="Validation metadata"><h3>File validated</h3><dl className="input-contract-grid">
       <div><dt>Flow rows</dt><dd>{validation.flow_row_count}</dd></div><div><dt>Features</dt><dd>{validation.canonical_feature_count}</dd></div>
       <div><dt>Complete windows</dt><dd>{validation.complete_window_count}</dd></div><div><dt>Trailing flows</dt><dd>{validation.trailing_flow_count} · not inferred</dd></div>
-      <div><dt>Column order</dt><dd>{validation.columns_reordered ? 'Reordered by backend' : 'Canonical'}</dd></div><div><dt>File SHA-256</dt><dd title={validation.sha256}>{validation.sha256.slice(0, 16)}…</dd></div>
+      <div><dt>Column order</dt><dd>{validation.columns_reordered ? 'Reordered by backend' : 'Canonical'}</dd></div><div><dt>File SHA-256</dt><dd title={validation.sha256}><span aria-hidden="true">{validation.sha256.slice(0, 16)}…</span><span className="sr-only">{validation.sha256}</span></dd></div>
     </dl><p>CSV row order preserved · Non-overlapping groups of five · Fifth/final flow target.</p>
       {phase === 'validated' && <strong>Model inference has not run yet.</strong>}
       {validation.complete_window_count === 0 && <p>At least five flow rows are needed to analyze. Replace this file with a complete window.</p>}
