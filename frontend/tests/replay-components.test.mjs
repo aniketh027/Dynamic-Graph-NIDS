@@ -383,3 +383,10 @@ test('selected filenames use bidirectional isolation', () => {
   const html = render(React.createElement(TrafficFileInput), { phase: 'file_selected', file })
   assert.match(html, /<bdi>2026-تقرير\.csv<\/bdi>/)
 })
+
+test('the CSV chooser and Browse button share their file requirements description', () => {
+  const html = render(React.createElement(TrafficFileInput), { phase: 'idle' })
+  const description = html.match(/<p id="([^"]+)">Canonical 78 features/)
+  assert.ok(description)
+  assert.equal(html.split(`aria-describedby="${description[1]}"`).length, 3)
+})

@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { FileSpreadsheet, FileUp, FolderOpen, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useDemo } from '@/lib/demo-context'
@@ -9,6 +9,7 @@ import { ProcessingScanner } from '@/components/processing-scanner'
 import { CSV_SCHEMA } from '@/lib/csv-schema.generated'
 
 export function TrafficFileInput() {
+  const requirementsId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const browseRef = useRef<HTMLButtonElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -72,11 +73,11 @@ export function TrafficFileInput() {
     choose(event.dataTransfer.files)
   }
   return <div className="file-input-area">
-    <input ref={inputRef} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-label="Choose traffic CSV" onChange={onChange} />
+    <input ref={inputRef} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-label="Choose traffic CSV" aria-describedby={requirementsId} onChange={onChange} />
     <div className={`traffic-dropzone${dragging ? ' dropzone-dragging' : ''}`} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
       <span className="dropzone-icon"><FileUp size={27} strokeWidth={1.3} aria-hidden="true" /></span><h3>{dragging ? 'Release to select your CSV' : 'Drop a traffic CSV here'}</h3>
-      <p>Canonical 78 features or exact documented 80/84 columns · Maximum 10 MiB</p>
-      <Button ref={browseRef} variant="outline" onClick={() => inputRef.current?.click()}><FolderOpen size={14} />{file ? 'Replace file' : 'Browse files'}</Button>
+      <p id={requirementsId}>Canonical 78 features or exact documented 80/84 columns · Maximum 10 MiB</p>
+      <Button ref={browseRef} variant="outline" aria-describedby={requirementsId} onClick={() => inputRef.current?.click()}><FolderOpen size={14} />{file ? 'Replace file' : 'Browse files'}</Button>
       <span className="dropzone-note">80/84-column sources require explicit local preparation · No PCAP or arbitrary CICFlowMeter CSV</span>
     </div>
     {file && <div className={`selected-file-row file-${fileTone}`}><FileSpreadsheet size={20} aria-hidden="true" /><div><strong><bdi>{file.name}</bdi></strong><span role="status">{fileSize} · {fileStatus}</span></div><Button variant="ghost" size="icon-sm" aria-label="Remove selected file" onClick={removeFile}><X /></Button></div>}
