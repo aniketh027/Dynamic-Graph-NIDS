@@ -375,3 +375,9 @@ test('validated file metadata exposes the full SHA-256 digest to assistive techn
   const html = render(React.createElement(TrafficFileInput), { phase: 'validated', validation })
   assert.ok(html.includes(`<span aria-hidden="true">${validation.sha256.slice(0, 16)}…</span><span class="sr-only">${validation.sha256}</span>`))
 })
+
+test('selected filenames use bidirectional isolation', () => {
+  const file = new File(['a'], '2026-تقرير.csv')
+  const html = render(React.createElement(TrafficFileInput), { phase: 'file_selected', file })
+  assert.match(html, /<bdi>2026-تقرير\.csv<\/bdi>/)
+})
