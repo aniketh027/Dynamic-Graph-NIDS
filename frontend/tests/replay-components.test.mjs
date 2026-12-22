@@ -336,7 +336,8 @@ test('the idle event stream does not offer filters without demo data', () => {
 
 test('an empty demo event log renders its empty state without an empty table',()=>{
   const html=render(React.createElement(EventsPanel),undefined,true);
-  assert.match(html,/No matching demo events/);
+  assert.match(html,/No demo events yet/);
+  assert.doesNotMatch(html,/Adjust your search or filters/);
   assert.doesNotMatch(html,/<table/);
 });
 
