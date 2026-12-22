@@ -56,6 +56,7 @@ export function AppShell() {
   const demo = useDemo()
   const { state: replay } = useReplay()
   const presentation = useReplayPresentation()
+  const intrusions = replay.result?.intrusion_prediction_count
   const backend = useBackend()
   const location = useLocation()
   const page = navigation.find(item => matchPath(item.path, location.pathname))?.title ?? 'Page not found'
@@ -115,7 +116,7 @@ export function AppShell() {
                 if (!closedNotificationsByNavigation.current) return
                 closedNotificationsByNavigation.current = false
                 focusPageHeading(event)
-              }}><h2 id="notifications-title">Notifications</h2><p>{demo.enabled ? 'A frontend demo is active. All displayed events, scores and timings are synthetic.' : replay.result ? `${replay.result.intrusion_prediction_count} intrusion predictions in the latest session analysis.` : 'No completed analysis in this session.'}</p><Link to="/intrusion-alerts" className="text-link" onClick={event => {
+              }}><h2 id="notifications-title">Notifications</h2><p>{demo.enabled ? 'A frontend demo is active. All displayed events, scores and timings are synthetic.' : intrusions !== undefined ? `${intrusions} intrusion ${intrusions === 1 ? 'prediction' : 'predictions'} in the latest session analysis.` : 'No completed analysis in this session.'}</p><Link to="/intrusion-alerts" className="text-link" onClick={event => {
                 if (!isNavigationClick(event)) return
                 closedNotificationsByNavigation.current = true
                 setNotificationsOpen(false)
