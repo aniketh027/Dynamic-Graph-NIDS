@@ -18,12 +18,15 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (mode !== 'running') return
     const timer = window.setInterval(() => {
+      const sampleTime = Date.now() / 1000
       setStream(previous => {
         if (previous.mode !== 'running' || previous.runId !== runId) return previous
         const step = previous.step + 1
         const value = syntheticFlowRate(step + 30)
+        const lastTime = previous.points.at(-1)?.time ?? sampleTime - 1
+        const time = Math.max(sampleTime, lastTime + 0.001)
         return { ...previous, step, flowCount: previous.flowCount + value,
-          points: [...previous.points.slice(-179), { time: Date.now() / 1000, value }] }
+          points: [...previous.points.slice(-179), { time, value }] }
       })
     }, 1000)
     return () => window.clearInterval(timer)
