@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useSpring } from "motion/react";
+import { motion, useReducedMotion, useSpring } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useChart, useChartStable } from "./chart-context";
@@ -60,6 +60,7 @@ const LiveXAxisInner = memo(function LiveXAxisInner({
   container,
 }: LiveXAxisProps & { container: HTMLDivElement }) {
   const { xScale, margin, tooltipData } = useChart();
+  const reducedMotion = useReducedMotion();
 
   const domain = xScale.domain();
   const startMs = domain[0]?.getTime() ?? 0;
@@ -92,8 +93,8 @@ const LiveXAxisInner = memo(function LiveXAxisInner({
   springRef.current = animatedPillX;
 
   useEffect(() => {
-    springRef.current.set(pillX);
-  }, [pillX]);
+    if (!reducedMotion) springRef.current.set(pillX);
+  }, [pillX, reducedMotion]);
 
   return createPortal(
     <div className="pointer-events-none absolute inset-0">
@@ -115,7 +116,7 @@ const LiveXAxisInner = memo(function LiveXAxisInner({
               opacity: labelFadeOpacity(l.x, crosshairX, isHovering),
             }}
             className="whitespace-nowrap text-chart-label text-xs"
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            transition={{ duration: reducedMotion ? 0 : 0.15, ease: "easeOut" }}
           >
             {l.label}
           </motion.span>
@@ -127,7 +128,7 @@ const LiveXAxisInner = memo(function LiveXAxisInner({
         <motion.div
           className="absolute z-50"
           style={{
-            left: animatedPillX,
+            left: reducedMotion ? pillX : animatedPillX,
             x: "-50%",
             bottom: 4,
           }}
