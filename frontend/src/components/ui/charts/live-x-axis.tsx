@@ -82,7 +82,7 @@ const LiveXAxisInner = memo(function LiveXAxisInner({
       return null;
     }
     const timeMs = xScale.invert(tooltipData.x).getTime();
-    return formatTime(timeMs);
+    return Number.isFinite(timeMs) ? formatTime(timeMs) : null;
   }, [tooltipData, xScale, formatTime]);
 
   // Spring-animated pill position — matches TooltipIndicator's spring config
