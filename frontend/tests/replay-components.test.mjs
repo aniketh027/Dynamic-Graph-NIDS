@@ -390,3 +390,9 @@ test('the CSV chooser and Browse button share their file requirements descriptio
   assert.ok(description)
   assert.equal(html.split(`aria-describedby="${description[1]}"`).length, 3)
 })
+
+test('the idle detection panel describes unavailable results', () => {
+  const html = render(React.createElement(DetectionActivityPanel))
+  assert.match(html, /Detections unavailable/)
+  assert.doesNotMatch(html, />0 detections</)
+})
