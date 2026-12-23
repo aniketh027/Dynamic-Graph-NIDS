@@ -44,7 +44,7 @@ export function EventsPanel({ full = false }: { full?: boolean }) {
         const dateTime = eventDateTime(event.timestamp)
         return <tr key={event.id} className="event-row" onClick={click => {
           const selection = window.getSelection()
-          if (selection && !selection.isCollapsed && click.currentTarget.contains(selection.anchorNode)) return
+          if (selection && !selection.isCollapsed && selection.containsNode(click.currentTarget, true)) return
           demo.inspect(event)
         }}><td><StatusBadge tone={severityTone(event.severity)}>{event.severity.toUpperCase()}</StatusBadge></td><td>{dateTime ? <time dateTime={dateTime}>{eventTime(event.timestamp)}</time> : <span>Time unavailable</span>}<small>{dateTime ? 'IST · DEMO' : 'DEMO'}</small></td><td>{event.component}</td><td><Button variant="ghost" className="event-open" aria-haspopup="dialog" onClick={click => { click.stopPropagation(); demo.inspect(event) }} aria-label={`${event.title} · Inspect ${event.id}`}>{event.title}<ArrowUpRight size={12} className="row-inspect-icon" aria-hidden="true" /></Button><small>{event.id} · DEMO</small></td><td>{event.modelScore?.toFixed(3) ?? '—'}</td><td>{event.latency !== undefined ? `${event.latency.toFixed(1)} ms` : '—'}</td></tr>
       })}
