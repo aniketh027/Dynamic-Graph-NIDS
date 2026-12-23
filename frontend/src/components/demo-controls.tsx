@@ -19,6 +19,7 @@ export function DemoControls({ compact = false }: { compact?: boolean }) {
   const reset = () => { restoreFocus.current = true; demo.reset() }
   if (['inspecting', 'preparing', 'validating', 'analyzing'].includes(state.phase)) return null
   return <div className={`demo-controls${compact ? ' demo-compact' : ''}`}>
+    <span role="status" className="sr-only">{demo.enabled ? `Demo ${demo.mode}` : ''}</span>
     {!demo.enabled ? <><span className="demo-intro"><FlaskConical size={14} aria-hidden="true" />Explore the interface with synthetic traffic.</span>
       <Button ref={primaryAction} variant="outline" size="sm" onClick={start}><Play size={12} />{state.result ? 'Switch to demo (clear result)' : state.file ? 'Start demo (clear selected file)' : 'Start demo'}</Button></>
       : <><StatusBadge tone="info" dot>DEMO · {demo.mode === 'running' ? 'SIMULATED' : demo.mode.toUpperCase()}</StatusBadge>

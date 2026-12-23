@@ -403,3 +403,8 @@ test('the compact date ticker clamps a stale selection to the last visible sampl
   const html = render(React.createElement(DateTicker, { currentIndex: 90, labels, visible: true }))
   assert.match(html, />Sample 60</)
 })
+
+test('the current demo mode has a persistent announcement region', () => {
+  const html = render(React.createElement(DemoControls), undefined, true, false, [], undefined, { mode: 'paused' })
+  assert.match(html, /<span role="status" class="sr-only">Demo paused<\/span>/)
+})
