@@ -408,3 +408,10 @@ test('the current demo mode has a persistent announcement region', () => {
   const html = render(React.createElement(DemoControls), undefined, true, false, [], undefined, { mode: 'paused' })
   assert.match(html, /<span role="status" class="sr-only">Demo paused<\/span>/)
 })
+
+test('replay results distinguish zero trailing flows from a skipped partial window', () => {
+  for (const [trailing, expected] of [[0, /All flows formed complete windows/], [2, /Incomplete window · not inferred/]]) {
+    const html = render(React.createElement(ReplayResults, { result: { ...result, trailing_flow_count: trailing } }))
+    assert.match(html, expected)
+  }
+})
