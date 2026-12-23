@@ -20,6 +20,7 @@ const {Button}=await import('../src/components/ui/button.tsx')
 const {AppShell}=await import('../src/components/app-shell.tsx')
 const {eventTime}=await import('../src/lib/demo-data.ts')
 const {hmsTimeFmt,timeAxisTicks}=await import('../src/components/ui/charts/chart-formatters.ts')
+const {DateTicker}=await import('../src/components/ui/charts/tooltip/date-ticker.tsx')
 const {EventsPanel}=await import('../src/components/events-panel.tsx')
 const {TrafficFileInput}=await import('../src/components/traffic-file-input.tsx')
 const {RealIntrusionDetails}=await import('../src/components/real-intrusion-drawer.tsx')
@@ -395,4 +396,10 @@ test('the idle detection panel describes unavailable results', () => {
   const html = render(React.createElement(DetectionActivityPanel))
   assert.match(html, /Detections unavailable/)
   assert.doesNotMatch(html, />0 detections</)
+})
+
+test('the compact date ticker clamps a stale selection to the last visible sample', () => {
+  const labels = Array.from({ length: 61 }, (_, index) => `Sample ${index}`)
+  const html = render(React.createElement(DateTicker, { currentIndex: 90, labels, visible: true }))
+  assert.match(html, />Sample 60</)
 })

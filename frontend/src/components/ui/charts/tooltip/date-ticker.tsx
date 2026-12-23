@@ -138,11 +138,12 @@ export function DateTicker({ currentIndex, labels, visible }: DateTickerProps) {
     return null;
   }
 
+  const index = Number.isInteger(currentIndex) ? Math.min(Math.max(0, currentIndex), labels.length - 1) : 0;
   if (labels.length > COMPACT_TICKER_THRESHOLD) {
-    return <DateTickerCompact currentIndex={currentIndex} labels={labels} />;
+    return <DateTickerCompact currentIndex={index} labels={labels} />;
   }
 
-  return <DateTickerInner currentIndex={currentIndex} labels={labels} />;
+  return <DateTickerInner currentIndex={index} labels={labels} />;
 }
 
 DateTicker.displayName = "DateTicker";
