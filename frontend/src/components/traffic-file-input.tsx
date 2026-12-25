@@ -19,6 +19,7 @@ export function TrafficFileInput() {
   const { state, session } = useReplay()
   const backend = useBackend()
   const { file, validation, phase, error, sourceProfile, preparedFile, preparation } = state
+  const maxSizeMiB = CSV_SCHEMA.limits.source_bytes / (1024 * 1024)
   const needsPreparation = sourceProfile === 'standard_80' || sourceProfile === 'extended_84'
   const removed = needsPreparation ? CSV_SCHEMA.profiles[sourceProfile].removed_metadata_fields : []
   const uploadBusy = phase === 'validating' || phase === 'analyzing'
@@ -77,7 +78,7 @@ export function TrafficFileInput() {
     <input ref={inputRef} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-label="Choose traffic CSV" aria-describedby={requirementsId} onChange={onChange} />
     <div className={`traffic-dropzone${dragging ? ' dropzone-dragging' : ''}`} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
       <span className="dropzone-icon"><FileUp size={27} strokeWidth={1.3} aria-hidden="true" /></span><h3>{dragging ? 'Release to select your CSV' : 'Drop a traffic CSV here'}</h3>
-      <p id={requirementsId}>Canonical 78 features or exact documented 80/84 columns · Maximum 10 MiB</p>
+      <p id={requirementsId}>Canonical 78 features or exact documented 80/84 columns · Maximum {maxSizeMiB} MiB</p>
       <Button ref={browseRef} variant="outline" aria-describedby={requirementsId} onClick={() => inputRef.current?.click()}><FolderOpen size={14} />{file ? 'Replace file' : 'Browse files'}</Button>
       <span className="dropzone-note">80/84-column sources require explicit local preparation · No PCAP or arbitrary CICFlowMeter CSV</span>
     </div>
