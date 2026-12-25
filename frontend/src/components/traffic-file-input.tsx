@@ -90,7 +90,7 @@ export function TrafficFileInput() {
       <Button disabled={busy} onClick={() => { demo.reset(); void session.prepare() }}>Prepare locally</Button>
     </section>}
     {preparedFile && preparation && <section className="replay-preparation" aria-label="Preparation provenance"><h3>{validation ? 'Local preparation complete' : 'Prepared locally — backend validation required'}</h3>
-      <dl className="input-contract-grid"><div><dt>Upload filename</dt><dd>{preparedFile.name}</dd></div><div><dt>Prepared size</dt><dd>{preparedFile.size} bytes</dd></div>
+      <dl className="input-contract-grid"><div><dt>Upload filename</dt><dd>{preparedFile.name}</dd></div><div><dt>Prepared size</dt><dd>{preparedFile.size.toLocaleString('en-US')} {preparedFile.size === 1 ? 'byte' : 'bytes'}</dd></div>
         <div><dt>Flow records / windows / trailing</dt><dd>{preparation.record_count} / {preparation.window_count} / {preparation.trailing_record_count}</dd></div>
         <div><dt>Removed field names</dt><dd>{preparation.removed_metadata_fields.join(', ')}</dd></div>
         <div><dt>Source SHA-256 · local only</dt><dd>{preparation.source_sha256}</dd></div><div><dt>Prepared SHA-256</dt><dd>{preparation.prepared_sha256}</dd></div></dl>
