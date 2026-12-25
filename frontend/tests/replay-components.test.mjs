@@ -415,3 +415,12 @@ test('replay results distinguish zero trailing flows from a skipped partial wind
     assert.match(html, expected)
   }
 })
+
+test('CSV validation marks only actual trailing rows as skipped', () => {
+  for (const [trailing, expected] of [[0, /Trailing flows<\/dt><dd>0<\/dd>/], [2, /Trailing flows<\/dt><dd>2 · not inferred<\/dd>/]]) {
+    const html = render(React.createElement(TrafficFileInput), {
+      phase: 'validated', validation: { ...wire.validation, trailing_flow_count: trailing },
+    })
+    assert.match(html, expected)
+  }
+})
