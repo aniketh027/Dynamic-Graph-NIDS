@@ -226,6 +226,8 @@ test('schema deadline, early abort and abort-ignoring body cannot permit upload'
 test('the shared backend label distinguishes invalid configuration from a lost connection', () => {
   assert.equal(connectionLabel({ state: 'offline', status: null, reason: 'configuration' }), 'Backend address is invalid')
   assert.equal(connectionLabel({ state: 'offline', status: null, reason: 'network' }), 'Backend disconnected')
+  assert.equal(connectionLabel({ state: 'offline', status: null, reason: 'timeout' }), 'Backend status request timed out')
+  assert.equal(connectionLabel({ state: 'offline', status: null, reason: 'malformed' }), 'Backend returned an invalid status')
 })
 
 test('a cancelled backend status check skips response bodies that arrive late', async () => {

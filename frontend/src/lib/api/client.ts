@@ -99,7 +99,12 @@ export function retryDelay(connection: Connection, consecutiveFailures: number):
 export function connectionLabel(connection: Connection): string {
   if (connection.state === 'connected') return 'Backend connected'
   if (connection.state === 'checking') return 'Checking backend'
-  return connection.reason === 'configuration' ? 'Backend address is invalid' : 'Backend disconnected'
+  switch (connection.reason) {
+    case 'configuration': return 'Backend address is invalid'
+    case 'timeout': return 'Backend status request timed out'
+    case 'malformed': return 'Backend returned an invalid status'
+    default: return 'Backend disconnected'
+  }
 }
 
 export function replayAvailabilityLabel(connection: Connection): string {
