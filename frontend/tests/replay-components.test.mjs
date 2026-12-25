@@ -424,3 +424,11 @@ test('CSV validation marks only actual trailing rows as skipped', () => {
     assert.match(html, expected)
   }
 })
+
+test('the remove control identifies the selected CSV by name', () => {
+  const file = new File(['a'], 'selected.csv')
+  const html = render(React.createElement(TrafficFileInput), { phase: 'file_selected', file })
+  const filename = html.match(/<strong id="([^"]+)"><bdi>selected\.csv/)
+  assert.ok(filename)
+  assert.ok(html.includes(`aria-label="Remove selected file" aria-describedby="${filename[1]}"`))
+})
