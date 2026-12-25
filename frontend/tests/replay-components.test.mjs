@@ -432,3 +432,10 @@ test('the remove control identifies the selected CSV by name', () => {
   assert.ok(filename)
   assert.ok(html.includes(`aria-label="Remove selected file" aria-describedby="${filename[1]}"`))
 })
+
+test('time axis caps an oversized label request while retaining the domain endpoints', () => {
+  const labels = timeAxisTicks(0, 63, 2 ** 32)
+  assert.equal(labels.length, 64)
+  assert.equal(labels[0], 0)
+  assert.equal(labels.at(-1), 63)
+})
